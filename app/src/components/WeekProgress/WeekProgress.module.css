@@ -34,3 +34,9 @@
   font-style: italic;
   color: var(--color-text-secondary);
 }
+
+.empty {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}

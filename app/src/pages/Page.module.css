@@ -91,6 +91,19 @@
   margin-top: var(--spacing-lg);
 }
 
+/* день отдыха: строка про завтра и двери держатся рядом, не уезжают вниз */
+.restGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.tomorrowLine {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
 .pendingCard {
   display: flex;
   flex-wrap: wrap;

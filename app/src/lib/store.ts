@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { cleanEntry } from '../utils/days'
 
 export type StepMark = 'done' | 'shortened' | 'moved' | 'removed'
 
@@ -143,9 +144,10 @@ function createGoalId(): string {
   return `goal-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-export function addGoal(title: string, sphere: string): void {
+export function addGoal(rawTitle: string, sphere: string): void {
+  const title = cleanEntry(rawTitle)
   update((data) => {
-    if (data.goals.length >= 3) return data
+    if (data.goals.length >= 3 || !title) return data
     return { ...data, goals: [...data.goals, { id: createGoalId(), title, sphere, steps: [] }] }
   })
 }
@@ -168,12 +170,13 @@ export function removeGoal(id: string): void {
 // Знакомство подтвердило цель: слова пользователя становятся целью, программа — её шагами
 export function confirmProgram(
   goalId: string | null,
-  title: string,
+  rawTitle: string,
   sphere: string,
   steps: StepRecord[],
   startPoint: string,
   vision?: string,
 ): void {
+  const title = cleanEntry(rawTitle)
   update((data) => {
     const goals = [...data.goals]
     const record = { title, sphere, steps, startPoint, vision: vision || undefined }
@@ -186,6 +189,40 @@ export function confirmProgram(
       goals.push({ id: createGoalId(), ...record })
     }
     return { ...data, goals, cycleStart: data.cycleStart ?? todayStamp() }
+  })
+}
+
+// правка подтверждённой программы: шаги в карточке идут в исходном порядке,
+// убранные выкидываются — отметки переезжают за своими шагами по новым индексам
+export function saveProgramEdit(
+  goalId: string,
+  viewSteps: { title: string; days: number[]; removed?: boolean }[],
+): void {
+  update((data) => {
+    const goal = data.goals.find((item) => item.id === goalId)
+    if (!goal) return data
+    const oldCount = goal.steps.length
+    const kept = viewSteps
+      .filter((step) => !step.removed && step.title.trim())
+      .map((step) => ({ title: cleanEntry(step.title), days: step.days }))
+    const newIndexOf = new Map<number, number>()
+    let cursor = 0
+    viewSteps.forEach((step, index) => {
+      if (step.removed || !step.title.trim()) return
+      if (index < oldCount) newIndexOf.set(index, cursor)
+      cursor += 1
+    })
+    const marks = data.marks.flatMap((mark) => {
+      if (mark.goalId !== goalId) return [mark]
+      const mapped = newIndexOf.get(mark.stepIndex)
+      if (mapped === undefined) return []
+      return [{ ...mark, stepIndex: mapped }]
+    })
+    return {
+      ...data,
+      marks,
+      goals: data.goals.map((item) => (item.id === goalId ? { ...item, steps: kept } : item)),
+    }
   })
 }
 

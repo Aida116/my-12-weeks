@@ -133,3 +133,9 @@
   font-size: var(--font-size-small);
   color: var(--color-text-secondary);
 }
+
+.restLine {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  padding: var(--spacing-xs) var(--spacing-sm);
+}

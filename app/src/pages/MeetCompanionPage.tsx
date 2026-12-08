@@ -9,11 +9,19 @@ import ProgramFit, { type ProgramStep } from '../components/ProgramFit/ProgramFi
 import Notice from '../components/Notice/Notice'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
-import { cleanMessage, requestGoalDraft, requestStepHint, type CompanionDraft, type GoalStep } from '../lib/companionApi'
+import {
+  cleanMessage,
+  goalWantsInstead,
+  LIVE_AI,
+  requestGoalDraft,
+  requestStepHint,
+  type CompanionDraft,
+  type GoalStep,
+} from '../lib/companionApi'
 import { readChipTheme } from '../lib/chipTheme'
 import { DOUBT_CHIPS, TOPIC_REFINEMENTS } from '../lib/doubtChips'
 import { confirmProgram, useAppData, type StepRecord } from '../lib/store'
-import { minutesInTitle } from '../utils/days'
+import { minutesInTitle, programDefaultDays } from '../utils/days'
 
 // рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
 // цитировать можно только слова, набранные руками, — ярлык с плашки не цитируется
@@ -95,6 +103,8 @@ type DemoMeet = {
   confirm?: boolean
   goal?: string
   steps?: GoalStep[]
+  // сцена «Похоже на правду?» без вызова модели — служебный вход для снимков
+  direct?: boolean
 }
 
 // служебная подкладка для снимков: работать только в dev-версии
@@ -190,7 +200,8 @@ export default function MeetCompanionPage() {
       return { kind: 'words', title: demo.entry, sphere: demo.sphere ?? '', goalId: null }
     }
     const goals = data.goals
-    if (goals.length === 1) {
+    // интервью продолжается только для цели без шагов: живую программу не перезаписываем молча
+    if (goals.length === 1 && goals[0].steps.length === 0) {
       return { kind: 'words', title: goals[0].title, sphere: goals[0].sphere, goalId: goals[0].id }
     }
     if (goals.length > 1) return null
@@ -203,16 +214,17 @@ export default function MeetCompanionPage() {
   const [answer2, setAnswer2] = useState(() => demo?.a2 ?? '')
   const [answer3, setAnswer3] = useState(() => demo?.a3 ?? '')
   const [draft, setDraft] = useState<CompanionDraft | null>(() =>
-    demo?.confirm && demo.goal
+    demo?.goal && (demo?.confirm || demo?.direct)
       ? { kind: 'goal', goal: demo.goal, steps: demo.steps ?? PROCESS_STEPS }
       : null,
   )
   const [programSteps, setProgramSteps] = useState<ProgramStep[] | null>(() =>
-    demo?.confirm && demo.goal
+    demo?.goal && (demo?.confirm || demo?.direct)
       ? (demo.steps ?? PROCESS_STEPS).map((step) => ({ ...step, removed: false }))
       : null,
   )
   const [scene, setScene] = useState<Scene>(() => {
+    if (demo?.goal && demo?.direct) return 'goal'
     if (demo?.confirm && demo.goal) return 'confirmed'
     if (demo?.a1 && demo?.a2 && demo?.a3) return 'waiting'
     if (data.goals.length > 1 || topic === null) return 'pick'
@@ -228,6 +240,9 @@ export default function MeetCompanionPage() {
   const [advice, setAdvice] = useState<GoalStep | null>(null)
   const [adviceBusy, setAdviceBusy] = useState(false)
   const adviceLeftRef = useRef(3)
+
+  // слот программы: вторая цель получает вт·чт·сб, третья — ср·пт·вс
+  const programSlot = data.goals.filter((goal) => goal.steps.length > 0).length
 
   const activeSteps = (): GoalStep[] => {
     if (!draft || draft.kind !== 'goal') return []
@@ -248,7 +263,9 @@ export default function MeetCompanionPage() {
   const acceptAdvice = () => {
     if (!advice || !draft || draft.kind !== 'goal') return
     const current = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
-    setProgramSteps([...current, { title: advice.title, days: advice.days, removed: false }])
+    // дни от кода сдвигаем под слот этой программы, названные человеком не трогаем
+    const days = advice.daysSource === 'default' ? programDefaultDays(programSlot) : advice.days
+    setProgramSteps([...current, { title: advice.title, days, removed: false }])
     setAdvice(null)
   }
 
@@ -292,10 +309,16 @@ export default function MeetCompanionPage() {
       setDraft(result)
       if (result.kind === 'goal') {
         // шаги из общих приёмов не показываем: пусть человек назовёт свой первый шаг
+        // кодовые дни сдвигаем под слот программы, названные словами оставляем
+        const shiftDays = result.daysSource === 'default'
         setProgramSteps(
           result.guessed === true || result.negated === true
             ? []
-            : result.steps.map((step) => ({ ...step, removed: false })),
+            : result.steps.map((step) => ({
+                ...step,
+                days: shiftDays ? programDefaultDays(programSlot) : step.days,
+                removed: false,
+              })),
         )
       } else {
         setProgramSteps(null)
@@ -305,7 +328,7 @@ export default function MeetCompanionPage() {
   }
 
   useEffect(() => {
-    if (demo?.a1 && demo?.a2 && demo?.a3 && !demo?.confirm) {
+    if (demo?.a1 && demo?.a2 && demo?.a3 && !demo?.confirm && !demo?.direct) {
       runRequest(demo.a1, demo.a2, demo.a3)
     }
     // снимки собираются один раз при открытии кадра
@@ -322,9 +345,8 @@ export default function MeetCompanionPage() {
   }
 
   const pickSphere = (label: string, sphere: string) => {
-    // тема привязывается к существующей цели той же сферы — не плодим вторую цель про то же
-    const existing = data.goals.find((goal) => goal.sphere === sphere)
-    setTopic({ kind: 'chip', title: label, sphere, goalId: existing ? existing.id : null })
+    // тема всегда становится новой целью: чужую запись не перезаписываем
+    setTopic({ kind: 'chip', title: label, sphere, goalId: null })
     setFromTopic(true)
     setAnswer1('')
     setScene('refine')
@@ -411,6 +433,8 @@ export default function MeetCompanionPage() {
 
   const goalIndex = data.goals.findIndex((goal) => goal.id === topic?.goalId)
   const goalNumber = goalIndex + 1
+  // интервью продолжает только цели без шагов — с готовыми программами работаем с экрана «Цели»
+  const openGoals = data.goals.filter((goal) => goal.steps.length === 0)
 
   if (care) {
     return (
@@ -447,20 +471,29 @@ export default function MeetCompanionPage() {
           </CompanionDialog>
         ) : null}
         {scene === 'pick' && data.goals.length > 1 ? (
-          <>
-            <CompanionDialog>Выбрано {countWord(data.goals.length)}. С чего начнём?</CompanionDialog>
-            <div className={styles.options}>
-              {[...data.goals]
-                .sort((a, b) => a.steps.length - b.steps.length)
-                .map((goal) => (
+          openGoals.length > 0 ? (
+            <>
+              <CompanionDialog>Выбрано {countWord(data.goals.length)}. С чего начнём?</CompanionDialog>
+              <div className={styles.options}>
+                {openGoals.map((goal) => (
                   <OptionButton
                     key={goal.id}
                     label={goal.title}
                     onClick={() => pickGoal(goal.id, goal.title, goal.sphere)}
                   />
                 ))}
-            </div>
-          </>
+              </div>
+            </>
+          ) : (
+            <>
+              <CompanionDialog>
+                У всех целей есть программы. Изменить программу можно на экране «Цели»
+              </CompanionDialog>
+              <div className={pageStyles.actionsRow}>
+                <Button onClick={() => navigate('/goals')}>К целям</Button>
+              </div>
+            </>
+          )
         ) : null}
         {scene === 'pick' && data.goals.length <= 1 ? (
           <>
@@ -538,6 +571,11 @@ export default function MeetCompanionPage() {
               </button>
             )}
           </>
+        ) : null}
+        {scene === 'ask1' && data.goals.length > 1 && goalNumber > 1 ? (
+          <p className={styles.quietHint}>
+            {goalNumber === 2 ? 'Вторая' : 'Третья'} цель. Те же три вопроса, но про другое
+          </p>
         ) : null}
         {scene === 'ask1' ? (
           <QuestionFlow
@@ -632,12 +670,26 @@ export default function MeetCompanionPage() {
                 {!draft.negated && topic?.kind === 'chip' ? (
                   <p className={styles.sourceLine}>Твой выбор: „{topic.title}“</p>
                 ) : null}
+                {/* ответ на вопрос о цели стоит сразу под вопросом, карточка шагов — ниже */}
+                <div className={pageStyles.actionsRow}>
+                  <Button disabled={stepCount === 0} onClick={() => setScene('confirmed')}>
+                    Да, это она
+                  </Button>
+                  <Button variant="secondary" onClick={() => setScene('other')}>
+                    Сказать иначе
+                  </Button>
+                </div>
+                {stepCount === 0 ? (
+                  <p className={styles.quietHint}>Назови хотя бы один шаг — и пойдём дальше</p>
+                ) : null}
               </>
             )}
             <ProgramFit
               goal={draft.goal}
               compact={!fallbackUsed && (topic?.kind !== 'chip' || draft.guessed === true)}
-              addPlaceholder={draft.negated ? 'что будешь делать вместо?' : undefined}
+              addPlaceholder={
+                draft.negated && goalWantsInstead(draft.goal) ? 'что будешь делать вместо?' : undefined
+              }
               vision={fromTopic ? undefined : answer3.trim() || undefined}
               words={fromTopic && answer2.trim() ? answer2.trim() : undefined}
               actions={draft.steps}
@@ -646,21 +698,22 @@ export default function MeetCompanionPage() {
               advice={advice}
               adviceBusy={adviceBusy}
               adviceLeft={adviceLeftRef.current}
+              adviceOffline={!LIVE_AI}
               onAdvise={advise}
               onAcceptAdvice={acceptAdvice}
               onDismissAdvice={() => setAdvice(null)}
+              defaultDays={programDefaultDays(programSlot)}
             />
-            {stepCount === 0 && draft.guessed !== true ? (
-              <p className={styles.quietHint}>Назови хотя бы один шаг — и пойдём дальше</p>
+            {fallbackUsed || draft.guessed === true ? (
+              <div className={pageStyles.actionsRow}>
+                <Button disabled={stepCount === 0} onClick={() => setScene('confirmed')}>
+                  Да, это она
+                </Button>
+                <Button variant="secondary" onClick={() => setScene('other')}>
+                  Сказать иначе
+                </Button>
+              </div>
             ) : null}
-            <div className={pageStyles.actionsRow}>
-              <Button disabled={stepCount === 0} onClick={() => setScene('confirmed')}>
-                Да, это она
-              </Button>
-              <Button variant="secondary" onClick={() => setScene('other')}>
-                Сказать иначе
-              </Button>
-            </div>
           </>
         ) : null}
         {scene === 'confirmed' && draft?.kind === 'goal' ? (
@@ -675,9 +728,11 @@ export default function MeetCompanionPage() {
               advice={advice}
               adviceBusy={adviceBusy}
               adviceLeft={adviceLeftRef.current}
+              adviceOffline={!LIVE_AI}
               onAdvise={advise}
               onAcceptAdvice={acceptAdvice}
               onDismissAdvice={() => setAdvice(null)}
+              defaultDays={programDefaultDays(programSlot)}
             />
             {weeklyMinutes > 0 ? (
               <Notice>
@@ -688,6 +743,9 @@ export default function MeetCompanionPage() {
                   : `Получается ${minutesLabel(weeklyMinutes)} в неделю`}
                 . Много? Уменьшим шаги — программа подстроится
               </Notice>
+            ) : null}
+            {stepCount === 0 ? (
+              <p className={styles.quietHint}>Назови хотя бы один шаг — и подтвердим программу</p>
             ) : null}
             <div className={pageStyles.actionsRow}>
               <Button disabled={stepCount === 0} onClick={confirmPrograms}>

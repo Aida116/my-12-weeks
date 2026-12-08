@@ -15,7 +15,7 @@ const BACK_TO: Record<string, string> = {
 export default function TopBar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const backTo = BACK_TO[pathname]
+  const backTo = BACK_TO[pathname] ?? (pathname.startsWith('/program/') ? '/goals' : undefined)
   if (!backTo) return null
   return (
     <header className={styles.bar}>

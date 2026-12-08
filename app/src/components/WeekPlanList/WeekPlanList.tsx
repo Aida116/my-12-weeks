@@ -3,7 +3,7 @@ import Chip from '../ui/Chip'
 import Notice from '../Notice/Notice'
 import styles from './WeekPlanList.module.css'
 
-type StepStatus = 'todo' | 'done' | 'moved' | 'shortened' | 'removed'
+type StepStatus = 'todo' | 'done' | 'missed' | 'moved' | 'shortened' | 'removed'
 
 export type PlanStep = {
   title: string
@@ -14,7 +14,7 @@ export type PlanStep = {
   onUnmark?: () => void
 }
 
-export type PlanDay = { label: string; isToday?: boolean; steps: PlanStep[] }
+export type PlanDay = { label: string; isToday?: boolean; rest?: boolean; steps: PlanStep[] }
 
 type WeekPlanListProps = {
   weekNumber: number
@@ -23,7 +23,8 @@ type WeekPlanListProps = {
   onBackToToday?: () => void
 }
 
-const STATUS_LABEL: Record<'moved' | 'shortened' | 'removed', string> = {
+const STATUS_LABEL: Record<'missed' | 'moved' | 'shortened' | 'removed', string> = {
+  missed: 'пропущено',
   moved: 'перенесено',
   shortened: 'уменьшено',
   removed: 'убрано',
@@ -56,6 +57,7 @@ export default function WeekPlanList({ weekNumber, trimmed = false, days, onBack
               {day.isToday ? <span className={styles.todayMark}>сегодня</span> : null}
             </h3>
             <ul className={styles.steps}>
+              {day.rest ? <li className={styles.restLine}>отдых по расписанию</li> : null}
               {day.steps.map((step) => (
                 <li key={step.title} className={styles.step}>
                   {step.status === 'done' ? (
@@ -108,7 +110,7 @@ export default function WeekPlanList({ weekNumber, trimmed = false, days, onBack
           </section>
         ))}
       </div>
-      <p className={styles.footnote}>Шаг переедет на завтра — один раз без вопросов</p>
+      <p className={styles.footnote}>Не успел — шаг можно перенести на завтра</p>
     </section>
   )
 }

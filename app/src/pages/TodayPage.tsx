@@ -19,7 +19,7 @@ import {
   movedOvernightKeys,
   weekProgressRows,
 } from '../lib/derive'
-import { todayISO, weekdayIndex, weekStartISO } from '../lib/dates'
+import { addDays, todayISO, weekdayIndex, weekStartISO } from '../lib/dates'
 
 const TODAY = todayISO()
 
@@ -38,6 +38,13 @@ function pendingGoalsLabel(total: number): string {
 }
 
 type DayStep = { goal: GoalRecord; step: StepRecord; stepIndex: number }
+
+// „шаг“ → „шаг и ещё шаг“: шагов завтра может быть несколько, перечисляем все
+function quoteTitles(titles: string[]): string {
+  if (titles.length === 1) return `„${titles[0]}“`
+  const all = titles.map((title) => `„${title}“`)
+  return `${all.slice(0, -1).join(', ')} и ${all[all.length - 1]}`
+}
 
 function stepState(data: AppData, goalId: string, stepIndex: number) {
   const mark = effectiveMark(data.marks, TODAY, goalId, stepIndex)
@@ -72,6 +79,19 @@ export default function TodayPage() {
   const main = daySteps[0]
   const mainMark = main ? effectiveMark(data.marks, TODAY, main.goal.id, main.stepIndex) : undefined
   const mainDone = mainMark === 'done' || mainMark === 'shortened'
+  // пустой день не тупик: показываем, что ждёт завтра
+  const tomorrow = addDays(TODAY, 1)
+  const tomorrowWeekday = weekdayIndex(tomorrow) + 1
+  const tomorrowMoved = movedOvernightKeys(data.marks, tomorrow)
+  const tomorrowTitles = programs.flatMap((goal) =>
+    goal.steps.flatMap((step, stepIndex) =>
+      step.days.includes(tomorrowWeekday) || tomorrowMoved.has(`${goal.id}:${stepIndex}`)
+        ? [step.title]
+        : [],
+    ),
+  )
+  const tomorrowLine =
+    tomorrowTitles.length === 0 ? null : `Завтра — ${quoteTitles(tomorrowTitles)}`
 
   if (programs.length === 0) {
     return (
@@ -123,11 +143,48 @@ export default function TodayPage() {
                 )
               })}
             </div>
+            <div className={pageStyles.doorsRow}>
+              <button
+                type="button"
+                className={pageStyles.quietDoor}
+                onClick={() => navigate('/meet')}
+              >
+                Другой шаг
+              </button>
+              <span className={pageStyles.doorsDot} aria-hidden="true">·</span>
+              <button
+                type="button"
+                className={pageStyles.quietDoor}
+                onClick={() => navigate('/goals')}
+              >
+                Другая цель
+              </button>
+            </div>
           </>
         ) : (
-          <Notice>{REST_DAY_LINE}</Notice>
+          <div className={pageStyles.restGroup}>
+            <Notice>{REST_DAY_LINE}</Notice>
+            {tomorrowLine ? <p className={pageStyles.tomorrowLine}>{tomorrowLine}</p> : null}
+            <div className={pageStyles.doorsRow}>
+              <button
+                type="button"
+                className={pageStyles.quietDoor}
+                onClick={() => navigate('/meet')}
+              >
+                Другой шаг
+              </button>
+              <span className={pageStyles.doorsDot} aria-hidden="true">·</span>
+              <button
+                type="button"
+                className={pageStyles.quietDoor}
+                onClick={() => navigate('/goals')}
+              >
+                Другая цель
+              </button>
+            </div>
+          </div>
         )}
-        {progressRows.length > 0 ? <WeekProgress rows={progressRows} /> : null}
+        <WeekProgress rows={progressRows} />
         {pendingGoals.length > 0 ? (
           <div className={pageStyles.pendingCard}>
             <span>{pendingGoalsLabel(pendingGoals.length)}</span>
@@ -136,23 +193,6 @@ export default function TodayPage() {
             </Button>
           </div>
         ) : null}
-        <div className={pageStyles.doorsRow}>
-          <button
-            type="button"
-            className={pageStyles.quietDoor}
-            onClick={() => navigate('/meet')}
-          >
-            Другой шаг
-          </button>
-          <span className={pageStyles.doorsDot} aria-hidden="true">·</span>
-          <button
-            type="button"
-            className={pageStyles.quietDoor}
-            onClick={() => navigate('/goals')}
-          >
-            Другая цель
-          </button>
-        </div>
         <div className={pageStyles.actionsRow}>
           <Button onClick={() => navigate('/review')}>Встретиться с собой</Button>
           <Button variant="secondary" onClick={() => navigate('/week')}>

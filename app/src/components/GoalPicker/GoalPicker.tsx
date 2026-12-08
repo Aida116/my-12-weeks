@@ -71,6 +71,9 @@ export default function GoalPicker({
   const [openId, setOpenId] = useState<SphereIconKind | null>(null)
   const [draft, setDraft] = useState('')
   const [ownDraft, setOwnDraft] = useState('')
+  // цели из нижнего поля живут со сферой «Своя цель» — показываем их рядом с полем,
+  // иначе на экране не видно, что они сохранены
+  const ownGoals = goals.filter((goal) => goal.sphere === OWN_SPHERE)
 
   const toggleSphere = (id: SphereIconKind) => {
     setOpenId(openId === id ? null : id)
@@ -192,6 +195,16 @@ export default function GoalPicker({
           Ответить
         </Button>
       </form>
+      {ownGoals.length > 0 ? (
+        <div className={styles.sphereGoals}>
+          {ownGoals.map((goal, index) => (
+            <span key={`${goal.title}-${index}`} className={styles.goalChip}>
+              <Chip>{goal.title}</Chip>
+              {goal.hasSteps === false ? <span className={styles.stepTag}>без шагов</span> : null}
+            </span>
+          ))}
+        </div>
+      ) : null}
       {onDoubt ? (
         <div className={styles.doubt}>
           <Button

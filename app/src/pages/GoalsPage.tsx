@@ -58,6 +58,22 @@ export default function GoalsPage() {
           onOwnDraftChange={setOwnDraft}
         />
         {goals.length > 0 ? <Notice kind="success">{successText(goals)}</Notice> : null}
+        {data.goals
+          .filter((goal) => goal.steps.length > 0)
+          .map((goal) => (
+            <div key={goal.id} className={pageStyles.pendingCard}>
+              <span>
+                {goal.sphere} — {goal.title}
+              </span>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => navigate(`/program/${goal.id}`)}
+              >
+                Изменить
+              </Button>
+            </div>
+          ))}
       </div>
       <div className={pageStyles.actionBarSpace} aria-hidden="true" />
       <div className={pageStyles.actionBar}>

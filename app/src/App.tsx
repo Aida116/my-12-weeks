@@ -4,6 +4,7 @@ import TopBar from './components/TopBar/TopBar'
 import HomePage from './pages/HomePage'
 import GoalsPage from './pages/GoalsPage'
 import MeetCompanionPage from './pages/MeetCompanionPage'
+import EditProgramPage from './pages/EditProgramPage'
 import TodayPage from './pages/TodayPage'
 import WeekPlanPage from './pages/WeekPlanPage'
 import ReturnPage from './pages/ReturnPage'
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/goals" element={<GoalsPage />} />
         <Route path="/meet" element={<MeetCompanionPage />} />
+        <Route path="/program/:goalId" element={<EditProgramPage />} />
         <Route path="/today" element={<TodayPage />} />
         <Route path="/week" element={<WeekPlanPage />} />
         <Route path="/return" element={<ReturnPage />} />

@@ -11,10 +11,11 @@ const TODAY = todayISO()
 
 const EMPTY_PLAN = 'План недели собирается после знакомства — вернёмся к целям'
 
-function statusOf(mark: StepMark | undefined) {
-  if (mark === undefined) return 'todo' as const
-  if (mark === 'done') return 'done' as const
-  return mark
+// отметить можно только сегодня: прошедший без отметки — «пропущено», не «выполнено» задним числом
+function statusOf(mark: StepMark | undefined, date: string, cycleFrom: string) {
+  if (mark !== undefined) return mark === 'done' ? ('done' as const) : mark
+  if (date < TODAY && date >= cycleFrom) return 'missed' as const
+  return 'todo' as const
 }
 
 export default function WeekPlanPage() {
@@ -38,6 +39,7 @@ export default function WeekPlanPage() {
   }
 
   const weekStart = weekStartISO(TODAY)
+  const cycleFrom = data.cycleStart ?? TODAY
   const days: PlanDay[] = Array.from({ length: 7 }, (_, dayIndex) => {
     const date = addDays(weekStart, dayIndex)
     const weekday = dayIndex + 1
@@ -50,9 +52,9 @@ export default function WeekPlanPage() {
           {
             title: step.title,
             sphere: goal.sphere,
-            status: statusOf(mark),
+            status: statusOf(mark, date, cycleFrom),
             markable: date <= TODAY,
-            onMark: date <= TODAY ? () => addMark(date, goal.id, stepIndex, 'done') : undefined,
+            onMark: date === TODAY ? () => addMark(date, goal.id, stepIndex, 'done') : undefined,
             onUnmark:
               mark === 'done' && date <= TODAY
                 ? () => removeMark(date, goal.id, stepIndex)
@@ -61,17 +63,42 @@ export default function WeekPlanPage() {
         ]
       }),
     )
-    return { label: dayLabel(date), isToday: date === TODAY, steps }
+    return {
+      label: dayLabel(date),
+      isToday: date === TODAY,
+      // пустой день после старта цикла — это отдых по расписанию, не загадка
+      rest: steps.length === 0 && date >= cycleFrom,
+      steps,
+    }
   })
 
   return (
     <main className={pageStyles.page}>
       <ScreenHeader title="План недели" />
-      <WeekPlanList
-        weekNumber={weekNumber(data)}
-        days={days}
-        onBackToToday={() => navigate('/today')}
-      />
+      <div className={pageStyles.stack}>
+        <WeekPlanList
+          weekNumber={weekNumber(data)}
+          days={days}
+          onBackToToday={() => navigate('/today')}
+        />
+        <div className={pageStyles.doorsRow}>
+          <button
+            type="button"
+            className={pageStyles.quietDoor}
+            onClick={() => navigate('/meet')}
+          >
+            Другой шаг
+          </button>
+          <span className={pageStyles.doorsDot} aria-hidden="true">·</span>
+          <button
+            type="button"
+            className={pageStyles.quietDoor}
+            onClick={() => navigate('/goals')}
+          >
+            Другая цель
+          </button>
+        </div>
+      </div>
     </main>
   )
 }

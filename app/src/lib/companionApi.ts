@@ -7,15 +7,23 @@ const GOAL_TIMEOUT_MS = 5000
 const NEGATED_TIMEOUT_MS = 9000
 const STEP_TIMEOUT_MS = 4000
 // живой ИИ только в dev-версии: в собранной сборке адреса 127.0.0.1 нет, запрос молча уходит в заготовки
-const LIVE_AI = import.meta.env.DEV
+export const LIVE_AI = import.meta.env.DEV
 
 // признак запрета во входе: такой путь дольше, обычный не должен ждать 9 секунд
 const NEGATION_HINT_RE =
   /^\s*(перестать|перестань|перестану|бросить|бросаю|брось|избавиться|избавлюсь|хватит|прекратить|прекращу|прекрати)\b|^\s*не\s+\S/i
 
+// подсказка «что будешь делать вместо?» — только когда сама цель через отсутствие;
+// абстракция («улучшить») и дефицит («мало времени») сюда не попадают
+export function goalWantsInstead(goal: string): boolean {
+  return NEGATION_HINT_RE.test(goal.trim())
+}
+
 export type GoalStep = {
   title: string
   days: number[]
+  // дни назвал человек словами или их поставил код: клиент сдвигает только кодовые
+  daysSource?: 'words' | 'default'
 }
 
 export type GoalDraft = {
@@ -24,6 +32,7 @@ export type GoalDraft = {
   steps: GoalStep[]
   guessed?: boolean
   negated?: boolean
+  daysSource?: 'words' | 'default'
 }
 
 export type CareMessage = {
@@ -80,6 +89,8 @@ function isCompanionDraft(value: unknown): value is CompanionDraft {
     if (steps.length < 1 && record.negated !== true) return false
     if (record.guessed !== undefined && typeof record.guessed !== 'boolean') return false
     if (record.negated !== undefined && typeof record.negated !== 'boolean') return false
+    if (record.daysSource !== undefined && record.daysSource !== 'words' && record.daysSource !== 'default')
+      return false
     return steps.every(isGoalStep)
   }
   if (record.kind === 'message') {
@@ -122,7 +133,13 @@ export async function requestStepHint(
     const record = data as Record<string, unknown>
     if (record.kind !== 'step') return null
     if (!isGoalStep(record)) return null
-    return { title: record.title.trim().replace(/[.\s]+$/, ''), days: record.days }
+    const source =
+      record.daysSource === 'words' || record.daysSource === 'default' ? record.daysSource : undefined
+    return {
+      title: record.title.trim().replace(/[.\s]+$/, ''),
+      days: record.days,
+      daysSource: source,
+    }
   } catch {
     return null
   } finally {

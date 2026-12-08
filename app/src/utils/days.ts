@@ -30,3 +30,19 @@ export function daysLabel(days: number[]): string {
   if (days.length === 7) return 'каждый день'
   return days.map((day) => WEEK_DAY_LABELS[day - 1]).join(' · ')
 }
+
+// хвостовые звёздочки и пробелы — шум с клавиатуры: в названиях цели и шага им нечего делать
+export function cleanEntry(text: string): string {
+  return text.trim().replace(/\*+$/u, '').trimEnd()
+}
+
+// дефолт трёх дней сдвигается от программы к программе: пн·ср·пт → вт·чт·сб → ср·пт·вс,
+// чтобы шаги нескольких целей не складывались в один день
+export function programDefaultDays(slot: number): number[] {
+  const sets = [
+    [1, 3, 5],
+    [2, 4, 6],
+    [3, 5, 7],
+  ]
+  return sets[((slot % 3) + 3) % 3]
+}

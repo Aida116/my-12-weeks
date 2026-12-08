@@ -4,7 +4,7 @@ import Chip from '../ui/Chip'
 import Input from '../ui/Input'
 import Modal from '../Modal/Modal'
 import CompanionDialog from '../CompanionDialog/CompanionDialog'
-import { daysLabel, minutesInTitle, WEEK_DAY_LABELS } from '../../utils/days'
+import { cleanEntry, daysLabel, minutesInTitle, WEEK_DAY_LABELS } from '../../utils/days'
 import type { GoalStep } from '../../lib/companionApi'
 import styles from './ProgramFit.module.css'
 
@@ -25,15 +25,20 @@ type ProgramFitProps = {
   words?: string
   compact?: boolean
   addPlaceholder?: string
-  actions: ProgramStep[]
+  actions?: ProgramStep[]
   steps?: ProgramStep[]
   onStepsChange?: (steps: ProgramStep[]) => void
   advice?: GoalStep | null
   adviceBusy?: boolean
   adviceLeft?: number
+  adviceOffline?: boolean
   onAdvise?: () => void
   onAcceptAdvice?: () => void
   onDismissAdvice?: () => void
+  // свой новый шаг без названных дней встаёт на сдвинутый дефолт, не на пн·ср·пт всех программ
+  defaultDays?: number[]
+  // панель «Изменить» получает и название шага — правка после подтверждения программы
+  renameSteps?: boolean
 }
 
 function withMinutes(title: string, minutes: number): string {
@@ -55,15 +60,18 @@ export default function ProgramFit({
   words,
   compact = false,
   addPlaceholder,
-  actions,
+  actions = [],
   steps,
   onStepsChange,
   advice = null,
   adviceBusy = false,
   adviceLeft = 0,
+  adviceOffline = false,
   onAdvise,
   onAcceptAdvice,
   onDismissAdvice,
+  defaultDays,
+  renameSteps = false,
 }: ProgramFitProps) {
   const [ownSteps, setOwnSteps] = useState<ProgramStep[]>(() => actions)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
@@ -78,10 +86,10 @@ export default function ProgramFit({
   }
 
   const addStep = () => {
-    const title = addDraft.trim()
+    const title = cleanEntry(addDraft)
     if (!title || title.length > 160) return
-    // дни человек не называл — ровно 3 из пн–пт, поправит кнопкой «Изменить»
-    applySteps([...view, { title, days: [1, 3, 5], removed: false }])
+    // дни человек не называл — дефолт со сдвигом, поправит кнопкой «Изменить»
+    applySteps([...view, { title, days: defaultDays ?? [1, 3, 5], removed: false }])
     setAddDraft('')
   }
 
@@ -125,6 +133,17 @@ export default function ProgramFit({
                   </div>
                   {openIndex === index ? (
                     <div className={styles.panel}>
+                      {renameSteps ? (
+                        <div className={styles.panelRow}>
+                          <Input
+                            label="Название шага"
+                            hideLabel
+                            maxLength={160}
+                            value={step.title}
+                            onChange={(event) => updateStep(index, { title: event.target.value })}
+                          />
+                        </div>
+                      ) : null}
                       {minutes === null ? null : (
                         <div className={styles.panelRow}>
                           <span className={styles.panelLabel}>Сколько минут?</span>
@@ -220,13 +239,15 @@ export default function ProgramFit({
           <Button
             size="sm"
             variant="secondary"
-            disabled={adviceBusy || adviceLeft <= 0}
+            disabled={adviceBusy || adviceLeft <= 0 || adviceOffline}
             onClick={onAdvise}
           >
             Посоветовать шаг
           </Button>
           {adviceBusy ? (
             <span className={styles.adviceNote}>Секунду, подбираю шаг</span>
+          ) : adviceOffline ? (
+            <span className={styles.adviceNote}>Модель сейчас не подключена — назови шаг сам</span>
           ) : adviceLeft <= 0 ? (
             <span className={styles.adviceNote}>Подсказки на это знакомство закончились</span>
           ) : null}
@@ -234,10 +255,10 @@ export default function ProgramFit({
       ) : null}
       {advice ? (
         <div className={styles.advice}>
-          <CompanionDialog>Вот ещё шаг: «{advice.title}»</CompanionDialog>
+          <CompanionDialog>Вот ещё шаг: „{advice.title}“</CompanionDialog>
           <div className={styles.adviceActions}>
             <Button size="sm" onClick={onAcceptAdvice}>
-              Добавить
+              Взять этот
             </Button>
             <Button size="sm" variant="secondary" disabled={adviceBusy} onClick={onAdvise}>
               Другой вариант
