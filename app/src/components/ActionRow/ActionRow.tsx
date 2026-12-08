@@ -5,7 +5,7 @@ import SphereIcon, { sphereIconKind } from '../ui/SphereIcon'
 import Modal from '../Modal/Modal'
 import styles from './ActionRow.module.css'
 
-type ActionStatus = 'todo' | 'done'
+type ActionStatus = 'todo' | 'done' | 'moved'
 
 // «Уменьшить» спрашивает число: минуты человека, не молчаливый дефолт
 const SHORTEN_MINUTES = [10, 15, 20, 25, 30]
@@ -16,7 +16,8 @@ type ActionRowProps = {
   status?: ActionStatus
   statusLabel?: string
   dropped?: boolean
-  movedTimes?: number
+  // шаг приехал на сегодня сверх расписания (перенесён накануне) — одна тихая пометка
+  movedIn?: boolean
   hasMinutes?: boolean
   onMark?: () => void
   onShorten?: (minutes: number) => void
@@ -31,7 +32,7 @@ export default function ActionRow({
   status = 'todo',
   statusLabel,
   dropped,
-  movedTimes = 0,
+  movedIn = false,
   hasMinutes = false,
   onMark,
   onShorten,
@@ -43,7 +44,7 @@ export default function ActionRow({
   const [shortenOpen, setShortenOpen] = useState(false)
   const [localDropped, setLocalDropped] = useState(false)
   const isDropped = dropped ?? localDropped
-  const showMovedNote = movedTimes > 0 && status === 'todo'
+  const showMovedNote = movedIn && status === 'todo'
   const sphereKind = sphereIconKind(sphere)
 
   if (isDropped) {
@@ -59,7 +60,7 @@ export default function ActionRow({
 
   return (
     <div
-      className={[styles.row, status === 'done' ? styles.done : '']
+      className={[styles.row, status === 'todo' ? '' : styles.done]
         .filter(Boolean)
         .join(' ')}
     >
@@ -81,12 +82,20 @@ export default function ActionRow({
           {sphereKind ? <SphereIcon kind={sphereKind} /> : null}
           {sphere}
         </Chip>
-        {status === 'done' && statusLabel ? <Chip muted>{statusLabel}</Chip> : null}
+        {status !== 'todo' && statusLabel ? <Chip muted>{statusLabel}</Chip> : null}
       </div>
       {status === 'done' ? (
         <div className={styles.actions}>
           <Button variant="secondary" size="sm" onClick={onUnmark}>
             Снять
+          </Button>
+        </div>
+      ) : null}
+      {/* перенесённый сразу видно: серый, без действий дня, вернуть — одним нажатием */}
+      {status === 'moved' ? (
+        <div className={styles.actions}>
+          <Button variant="secondary" size="sm" onClick={onUnmark}>
+            Вернуть
           </Button>
         </div>
       ) : null}
@@ -150,11 +159,7 @@ export default function ActionRow({
               </div>
             ) : null}
             {showMovedNote ? (
-              <p className={styles.fateNote}>
-                {hasMinutes
-                  ? 'Этот шаг уже переезжал. Уменьшить, перенести или отказаться — что честнее?'
-                  : 'Этот шаг уже переезжал. Перенести или отказаться — что честнее?'}
-              </p>
+              <p className={styles.fateNote}>Переехал с вчера — сегодня сверх расписания</p>
             ) : null}
           </div>
         </>

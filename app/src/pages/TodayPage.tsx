@@ -13,7 +13,6 @@ import {
   doneCountForDate,
   effectiveMarkRecord,
   goalsWithProgram,
-  movedCount,
   movedOvernightKeys,
   weekMinutesTotal,
   weekProgressRows,
@@ -56,20 +55,22 @@ function pendingGoalsLabel(total: number): string {
 
 type DayStep = { goal: GoalRecord; step: StepRecord; stepIndex: number }
 
-function stepState(data: AppData, goalId: string, stepIndex: number) {
+function stepState(data: AppData, goalId: string, stepIndex: number, movedInKeys: Set<string>) {
   const markRecord = effectiveMarkRecord(data.marks, TODAY, goalId, stepIndex)
   const mark = markRecord?.mark
   const done = mark === 'done' || mark === 'shortened'
   return {
-    status: done ? ('done' as const) : ('todo' as const),
+    status: done ? ('done' as const) : mark === 'moved' ? ('moved' as const) : ('todo' as const),
     statusLabel:
       mark === 'shortened'
         ? markRecord?.shortMinutes
           ? `уменьшено · ${markRecord.shortMinutes} мин`
           : 'уменьшено'
-        : undefined,
+        : mark === 'moved'
+          ? 'перенесено на завтра'
+          : undefined,
     dropped: mark === 'removed',
-    movedTimes: movedCount(data.marks, goalId, stepIndex),
+    movedIn: movedInKeys.has(`${goalId}:${stepIndex}`),
   }
 }
 
@@ -102,7 +103,13 @@ export default function TodayPage() {
       return []
     }),
   )
-  const dayLoad = daySteps.reduce((sum, item) => sum + stepMinutes(item.step), 0)
+  // перенесённые на завтра уезжают и из счёта дня: нагрузка — то, что осталось на сегодня
+  const remainingSteps = daySteps.filter(
+    ({ goal, stepIndex }) =>
+      effectiveMarkRecord(data.marks, TODAY, goal.id, stepIndex)?.mark !== 'moved',
+  )
+  const remainingCount = remainingSteps.length
+  const dayLoad = remainingSteps.reduce((sum, item) => sum + stepMinutes(item.step), 0)
   // шагов на сегодня нет и целей без шагов нет — «Добавить шаг» правит программу первой цели
   const addStepTarget =
     pendingGoals.length > 0 ? '/meet' : programs.length > 0 ? `/program/${programs[0].id}` : '/goals'
@@ -130,13 +137,14 @@ export default function TodayPage() {
       <div className={pageStyles.stack}>
         {daySteps.length > 0 ? (
           <>
-            {dayStarted ? <DayProgress count={doneCount} /> : null}
+            {/* полоска дня — только когда есть что показывать: «сделано: 0» рядом с переносом ничего не сообщает */}
+            {dayStarted && doneCount > 0 ? <DayProgress count={doneCount} /> : null}
             {/* счёт дня честный: шагов столько, сколько нужно, время — сумма полей минут */}
-            <p className={pageStyles.tomorrowLine}>{dayLoadLabel(daySteps.length, dayLoad)}</p>
+            <p className={pageStyles.tomorrowLine}>{dayLoadLabel(remainingCount, dayLoad)}</p>
             {/* один список шагов, у каждого одинаковые действия — без «главного» */}
             <div className={pageStyles.stagger}>
               {daySteps.map(({ goal, step, stepIndex }) => {
-                const state = stepState(data, goal.id, stepIndex)
+                const state = stepState(data, goal.id, stepIndex, movedIn)
                 return (
                   <ActionRow
                     key={`${goal.id}-${stepIndex}`}
@@ -145,7 +153,7 @@ export default function TodayPage() {
                     status={state.status}
                     statusLabel={state.statusLabel}
                     dropped={state.dropped}
-                    movedTimes={state.movedTimes}
+                    movedIn={state.movedIn}
                     hasMinutes={stepMinutes(step) > 0}
                     onMark={() => addMark(TODAY, goal.id, stepIndex, 'done')}
                     onShorten={(minutes) => addMark(TODAY, goal.id, stepIndex, 'shortened', minutes)}
@@ -156,7 +164,7 @@ export default function TodayPage() {
                 )
               })}
             </div>
-            {daySteps.length > 5 ? <p className={pageStyles.tomorrowLine}>{MANY_STEPS_LINE}</p> : null}
+            {remainingCount > 5 ? <p className={pageStyles.tomorrowLine}>{MANY_STEPS_LINE}</p> : null}
             <div className={pageStyles.doorsRow}>
               <button
                 type="button"

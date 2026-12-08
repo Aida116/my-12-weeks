@@ -158,7 +158,7 @@ export default function BlocksPage() {
         </Block>
         <Block title="ActionRow — шаги дня">
           <ActionRow title="Зарядка 10 минут" sphere="Здоровье и энергия" status="done" />
-          <ActionRow title="Приготовить обед на день" sphere="Здоровье и энергия" movedTimes={1} />
+          <ActionRow title="Приготовить обед на день" sphere="Здоровье и энергия" movedIn />
           <ActionRow title="Отложить 200 ₽" sphere="Финансы" />
         </Block>
         <Block title="WeekProgress — движение недели">
