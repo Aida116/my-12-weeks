@@ -26,6 +26,12 @@ export function minutesInTitle(title: string): number | null {
   return match ? Number(match[1]) : null
 }
 
+// минуты шага — отдельное число с дефолтом 15, не часть названия: один источник правды.
+// в старых записях без поля минуты ищем в названии
+export function stepMinutes(step: { minutes?: number; title: string }): number {
+  return step.minutes ?? minutesInTitle(step.title) ?? 15
+}
+
 export function daysLabel(days: number[]): string {
   if (days.length === 7) return 'каждый день'
   return days.map((day) => WEEK_DAY_LABELS[day - 1]).join(' · ')

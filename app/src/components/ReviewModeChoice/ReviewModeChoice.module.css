@@ -4,3 +4,15 @@
   gap: var(--spacing-sm);
   align-items: flex-start;
 }
+
+.modeRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.modeNote {
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}

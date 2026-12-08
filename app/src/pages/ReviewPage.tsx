@@ -13,6 +13,7 @@ import { fullModeReplies, shortModeReplies } from '../assistant-replies'
 import type { ReplySetKey } from '../assistant-replies'
 import { saveReview, useAppData, type ReviewEntryRecord } from '../lib/store'
 import { currentWeekStart, weekHadSkip, weekHasMarks, weekResultsRows } from '../lib/derive'
+import { todayISO, weekRangeLabel, weekdayIndex } from '../lib/dates'
 
 // демо-флаг: предложение изменения пока показывается всегда — живые предложения после сдачи
 const WEEK_HAS_CHANGES = true
@@ -69,6 +70,8 @@ export default function ReviewPage() {
   const hasMarks = weekHasMarks(data.marks, weekStart)
   const results = weekResultsRows(data, weekStart)
   const hadSkip = weekHadSkip(data, weekStart)
+  // «закончилась» — только в воскресенье: в остальные дни заголовок не врёт про время
+  const weekOver = weekdayIndex(todayISO()) === 6
   const fullQuestions = hadSkip ? QUESTIONS : QUESTIONS.slice(0, 2)
   const questions = mode === 'quick' ? QUESTIONS.slice(0, 1) : fullQuestions
   const step = entries.length
@@ -188,13 +191,16 @@ export default function ReviewPage() {
       <ScreenHeader title="Встреча с собой" icon="cup" />
       <div className={pageStyles.stack}>
         <CompanionDialog variant="lead">
-          Неделя закончилась. Посмотрим на неё без оценок
+          {weekOver
+            ? 'Неделя закончилась. Посмотрим на неё без оценок'
+            : `Неделя идёт, ${weekRangeLabel(weekStart)}. Посмотрим на неё без оценок`}
         </CompanionDialog>
         {hasMarks ? (
           <>
             {results.length > 0 ? (
               <WeekResults
                 rows={results}
+                label={`На этой неделе · ${weekRangeLabel(weekStart)}`}
                 notes={stored?.notes}
                 onNotesChange={(notes) =>
                   persist({ mode: mode === 'skip' ? null : mode, entries, notes, done: reviewDone })

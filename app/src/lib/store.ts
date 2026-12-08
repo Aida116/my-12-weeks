@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react'
-import { cleanEntry } from '../utils/days'
+import { cleanEntry, minutesInTitle, stepMinutes } from '../utils/days'
 
 export type StepMark = 'done' | 'shortened' | 'moved' | 'removed'
 
-// шаг = название действия + дни недели (1 = пн … 7 = вс), расписание живёт отдельно от текста
+// шаг = название действия + дни недели (1 = пн … 7 = вс) + минуты отдельным числом:
+// у минут один источник, название без чисел
 export type StepRecord = {
   title: string
   days: number[]
+  minutes: number
 }
 
 export type GoalRecord = {
@@ -96,13 +98,28 @@ function normalize(raw: unknown): AppData {
   const value = raw as Partial<AppData>
   return {
     version: 1,
-    // программа без даты старта (старые записи до появления поля) считается с сегодняшнего дня
+    // старые записи до новых полей: «N минут» выезжает из названия в отдельное поле
+    // (название остаётся без чисел), цель без даты старта — день первой отметки
     goals: Array.isArray(value.goals)
-      ? value.goals.map((goal) =>
-          goal && Array.isArray(goal.steps) && goal.steps.length > 0 && !goal.programStart
-            ? { ...goal, programStart: todayStamp() }
-            : goal,
-        )
+      ? value.goals.map((goal) => {
+          if (!goal || !Array.isArray(goal.steps)) return goal
+          const withMinutes = goal.steps.map((step) => {
+            if (!step || typeof step.minutes === 'number') return step
+            const minutes = minutesInTitle(step.title)
+            const stripped = step.title.replace(/\s*\d+\s*(?:минуты|минут|мин)/u, '').trim()
+            return { ...step, title: stripped || step.title, minutes: minutes ?? 15 }
+          })
+          if (goal.programStart || goal.steps.length === 0) {
+            return { ...goal, steps: withMinutes }
+          }
+          const firstMark = Array.isArray(value.marks)
+            ? value.marks
+                .filter((mark) => mark && mark.goalId === goal.id)
+                .map((mark) => mark.date)
+                .sort()[0]
+            : undefined
+          return { ...goal, steps: withMinutes, programStart: firstMark ?? todayStamp() }
+        })
       : [],
     marks: Array.isArray(value.marks) ? value.marks : [],
     reviews: Array.isArray(value.reviews) ? value.reviews : [],
@@ -222,7 +239,7 @@ export function saveProgramEdit(
     const oldCount = goal.steps.length
     const kept = viewSteps
       .filter((step) => !step.removed && step.title.trim())
-      .map((step) => ({ title: cleanEntry(step.title), days: step.days }))
+      .map((step) => ({ title: cleanEntry(step.title), days: step.days, minutes: stepMinutes(step) }))
     const newIndexOf = new Map<number, number>()
     let cursor = 0
     viewSteps.forEach((step, index) => {

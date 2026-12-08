@@ -72,3 +72,14 @@ export function dateLabelRu(iso: string): string {
   const [, month, day] = iso.split('-').map(Number)
   return `${day} ${MONTHS_GENITIVE[month - 1]}`
 }
+
+// период недели: «с 7 по 13 декабря», при смене месяца «с 30 ноября по 6 декабря»
+export function weekRangeLabel(weekStart: string): string {
+  const [, startMonth, startDay] = weekStart.split('-').map(Number)
+  const end = addDays(weekStart, 6)
+  const [, endMonth, endDay] = end.split('-').map(Number)
+  const tail = `${endDay} ${MONTHS_GENITIVE[endMonth - 1]}`
+  return startMonth === endMonth
+    ? `с ${startDay} по ${tail}`
+    : `с ${startDay} ${MONTHS_GENITIVE[startMonth - 1]} по ${tail}`
+}

@@ -5,13 +5,19 @@ type WeekResultsRow = { goal: string; steps: string }
 
 type WeekResultsProps = {
   rows: WeekResultsRow[]
+  label?: string
   notes?: string[]
   onNotesChange?: (notes: string[]) => void
 }
 
 const UNDO_MS = 10000
 
-export default function WeekResults({ rows, notes: initialNotes, onNotesChange }: WeekResultsProps) {
+export default function WeekResults({
+  rows,
+  label = 'На этой неделе',
+  notes: initialNotes,
+  onNotesChange,
+}: WeekResultsProps) {
   const [notes, setNotes] = useState<string[]>(initialNotes ?? [])
   const [editingIndex, setEditingIndex] = useState<number | null>(null)
   const [adding, setAdding] = useState(false)
@@ -65,7 +71,7 @@ export default function WeekResults({ rows, notes: initialNotes, onNotesChange }
 
   return (
     <div className={styles.results}>
-      <span className={styles.label}>На этой неделе:</span>
+      <span className={styles.label}>{label}:</span>
       <div className={styles.chips}>
         {rows.map((row, index) => (
           <span key={`${row.goal}-${index}`} className={styles.chip}>

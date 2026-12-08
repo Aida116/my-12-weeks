@@ -80,6 +80,7 @@ export default function AdminPage() {
         .map((title, index) => ({
           title,
           days: editing.steps[index]?.days ?? [1, 2, 3, 4, 5, 6, 7],
+          minutes: editing.steps[index]?.minutes ?? 15,
         })),
     })
     setEditing(null)

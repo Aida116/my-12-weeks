@@ -21,7 +21,7 @@ import {
 import { readChipTheme } from '../lib/chipTheme'
 import { DOUBT_CHIPS, TOPIC_REFINEMENTS } from '../lib/doubtChips'
 import { confirmProgram, useAppData, type StepRecord } from '../lib/store'
-import { minutesInTitle, programDefaultDays } from '../utils/days'
+import { programDefaultDays, stepMinutes } from '../utils/days'
 
 // рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
 // цитировать можно только слова, набранные руками, — ярлык с плашки не цитируется
@@ -404,7 +404,7 @@ export default function MeetCompanionPage() {
       const raw = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
       const steps: StepRecord[] = raw
         .filter((step) => !step.removed)
-        .map((step) => ({ title: step.title, days: step.days }))
+        .map((step) => ({ title: step.title, days: step.days, minutes: stepMinutes(step) }))
       // в ветке тем «зачем» — ответ на «как хочется», в ветке слов — на «что станет возможным»
       const vision = fromTopic ? answer2.trim() : answer3.trim()
       confirmProgram(
@@ -428,7 +428,7 @@ export default function MeetCompanionPage() {
   const stepCount = programRows.length
   // минуты считаем из дней шагов: «в день» при двух днях в неделю обманывает
   const weeklyMinutes = programRows.reduce(
-    (sum, step) => sum + (minutesInTitle(step.title) ?? 0) * step.days.length,
+    (sum, step) => sum + stepMinutes(step) * step.days.length,
     0,
   )
   const singleStep = programRows.length === 1 ? programRows[0] : null
@@ -739,7 +739,7 @@ export default function MeetCompanionPage() {
             {weeklyMinutes > 0 ? (
               <Notice>
                 {singleStep
-                  ? `Получается ${minutesLabel(minutesInTitle(singleStep.title) ?? weeklyMinutes)}, ${timesLabel(
+                  ? `Получается ${minutesLabel(stepMinutes(singleStep))}, ${timesLabel(
                       singleStep.days.length,
                     )} в неделю`
                   : `Получается ${minutesLabel(weeklyMinutes)} в неделю`}

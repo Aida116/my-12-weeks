@@ -5,7 +5,7 @@ import Input from '../ui/Input'
 import Textarea from '../ui/Textarea'
 import Modal from '../Modal/Modal'
 import CompanionDialog from '../CompanionDialog/CompanionDialog'
-import { cleanEntry, daysLabel, minutesInTitle, WEEK_DAY_LABELS } from '../../utils/days'
+import { cleanEntry, daysLabel, minutesInTitle, stepMinutes, WEEK_DAY_LABELS } from '../../utils/days'
 import type { GoalStep } from '../../lib/companionApi'
 import styles from './ProgramFit.module.css'
 
@@ -14,6 +14,7 @@ const DURATIONS = [10, 15, 20, 30, 45]
 export type ProgramStep = {
   title: string
   days: number[]
+  minutes?: number
   removed?: boolean
 }
 
@@ -40,10 +41,6 @@ type ProgramFitProps = {
   defaultDays?: number[]
   // панель «Изменить» получает и название шага — правка после подтверждения программы
   renameSteps?: boolean
-}
-
-function withMinutes(title: string, minutes: number): string {
-  return title.replace(/(\d+)\s*(минуты|минут|мин)/, `${minutes} минут`)
 }
 
 function toggleDay(days: number[], day: number): number[] {
@@ -87,10 +84,13 @@ export default function ProgramFit({
   }
 
   const addStep = () => {
-    const title = cleanEntry(addDraft)
-    if (!title || title.length > 160) return
-    // дни человек не называл — дефолт-пара со сдвигом, поправит кнопкой «Изменить»
-    applySteps([...view, { title, days: defaultDays ?? [1, 4], removed: false }])
+    const raw = cleanEntry(addDraft)
+    if (!raw || raw.length > 160) return
+    // минуты, написанные в названии, переезжают в поле: один источник, текст без чисел
+    const minutes = minutesInTitle(raw) ?? 15
+    const title = raw.replace(/\s*\d+\s*(?:минуты|минут|мин)/u, '').trim() || raw
+    // дни человек не называл — дефолт-пара со сдвигом
+    applySteps([...view, { title, days: defaultDays ?? [1, 4], minutes, removed: false }])
     setAddDraft('')
   }
 
@@ -110,7 +110,7 @@ export default function ProgramFit({
       {vision ? <p className={styles.visionLine}>Зачем: {vision}</p> : null}
       <ul className={styles.actions}>
         {view.map((step, index) => {
-          const minutes = minutesInTitle(step.title)
+          const minutes = stepMinutes(step)
           return (
             <li key={index} className={styles.action}>
               <div className={styles.stepHead}>
@@ -147,26 +147,25 @@ export default function ProgramFit({
                           />
                         </div>
                       ) : null}
-                      {minutes === null ? null : (
-                        <div className={styles.panelRow}>
-                          <span className={styles.panelLabel}>Сколько минут?</span>
-                          <div className={styles.panelChips}>
-                            {DURATIONS.map((value) => (
-                              <button
-                                key={value}
-                                type="button"
-                                className={[styles.chip, minutes === value ? styles.chipActive : '']
-                                  .filter(Boolean)
-                                  .join(' ')}
-                                aria-pressed={minutes === value}
-                                onClick={() => updateStep(index, { title: withMinutes(step.title, value) })}
-                              >
-                                {value}
-                              </button>
-                            ))}
-                          </div>
+                      {/* минуты — отдельное число, не часть названия: чип всегда виден и правит поле */}
+                      <div className={styles.panelRow}>
+                        <span className={styles.panelLabel}>Сколько минут?</span>
+                        <div className={styles.panelChips}>
+                          {DURATIONS.map((value) => (
+                            <button
+                              key={value}
+                              type="button"
+                              className={[styles.chip, minutes === value ? styles.chipActive : '']
+                                .filter(Boolean)
+                                .join(' ')}
+                              aria-pressed={minutes === value}
+                              onClick={() => updateStep(index, { minutes: value })}
+                            >
+                              {value}
+                            </button>
+                          ))}
                         </div>
-                      )}
+                      </div>
                       <div className={styles.panelRow}>
                         <span className={styles.panelLabel}>В какие дни?</span>
                         <div className={styles.panelChips}>
@@ -229,7 +228,7 @@ export default function ProgramFit({
         <Input
           label="Свой шаг"
           hideLabel
-          placeholder={addPlaceholder ?? 'что сделаешь — и сколько минут'}
+          placeholder={addPlaceholder ?? 'что сделаешь'}
           maxLength={160}
           value={addDraft}
           onChange={(event) => setAddDraft(event.target.value)}
