@@ -56,11 +56,13 @@ export default function WeekPlanPage() {
       return goal.steps.flatMap((step, stepIndex) => {
         if (!step.days.includes(weekday) && !movedIn.has(`${goal.id}:${stepIndex}`)) return []
         const mark = effectiveMark(data.marks, date, goal.id, stepIndex)
+        const minutes = stepMinutes(step)
         return [
           {
             title: step.title,
             sphere: goal.sphere,
             status: statusOf(mark, date, cycleFrom),
+            meta: minutes > 0 ? `${minutes} мин` : undefined,
             markable: date <= TODAY,
             onMark: date === TODAY ? () => addMark(date, goal.id, stepIndex, 'done') : undefined,
             onUnmark:

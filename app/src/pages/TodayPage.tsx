@@ -11,7 +11,7 @@ import { addMark, removeMark, useAppData, type AppData, type GoalRecord, type St
 import {
   dayHasAnyMark,
   doneCountForDate,
-  effectiveMark,
+  effectiveMarkRecord,
   goalsWithProgram,
   movedCount,
   movedOvernightKeys,
@@ -57,11 +57,17 @@ function pendingGoalsLabel(total: number): string {
 type DayStep = { goal: GoalRecord; step: StepRecord; stepIndex: number }
 
 function stepState(data: AppData, goalId: string, stepIndex: number) {
-  const mark = effectiveMark(data.marks, TODAY, goalId, stepIndex)
+  const markRecord = effectiveMarkRecord(data.marks, TODAY, goalId, stepIndex)
+  const mark = markRecord?.mark
   const done = mark === 'done' || mark === 'shortened'
   return {
     status: done ? ('done' as const) : ('todo' as const),
-    statusLabel: mark === 'shortened' ? 'уменьшено' : undefined,
+    statusLabel:
+      mark === 'shortened'
+        ? markRecord?.shortMinutes
+          ? `уменьшено · ${markRecord.shortMinutes} мин`
+          : 'уменьшено'
+        : undefined,
     dropped: mark === 'removed',
     movedTimes: movedCount(data.marks, goalId, stepIndex),
   }
@@ -140,8 +146,9 @@ export default function TodayPage() {
                     statusLabel={state.statusLabel}
                     dropped={state.dropped}
                     movedTimes={state.movedTimes}
+                    hasMinutes={stepMinutes(step) > 0}
                     onMark={() => addMark(TODAY, goal.id, stepIndex, 'done')}
-                    onShorten={() => addMark(TODAY, goal.id, stepIndex, 'shortened')}
+                    onShorten={(minutes) => addMark(TODAY, goal.id, stepIndex, 'shortened', minutes)}
                     onMove={() => addMark(TODAY, goal.id, stepIndex, 'moved')}
                     onDrop={() => addMark(TODAY, goal.id, stepIndex, 'removed')}
                     onUnmark={() => removeMark(TODAY, goal.id, stepIndex)}

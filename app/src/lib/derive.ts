@@ -3,19 +3,29 @@ import { addDays, daysBetween, todayISO, weekStartISO } from './dates'
 import { plural } from '../utils/plural'
 import { stepMinutes } from '../utils/days'
 
+// запись целиком — «уменьшено» помнит, сколько минут вышло
+export function effectiveMarkRecord(
+  marks: MarkRecord[],
+  date: string,
+  goalId: string,
+  stepIndex: number,
+): MarkRecord | undefined {
+  let found: MarkRecord | undefined
+  for (const mark of marks) {
+    if (mark.date === date && mark.goalId === goalId && mark.stepIndex === stepIndex) {
+      found = mark
+    }
+  }
+  return found
+}
+
 export function effectiveMark(
   marks: MarkRecord[],
   date: string,
   goalId: string,
   stepIndex: number,
 ): StepMark | undefined {
-  let found: StepMark | undefined
-  for (const mark of marks) {
-    if (mark.date === date && mark.goalId === goalId && mark.stepIndex === stepIndex) {
-      found = mark.mark
-    }
-  }
-  return found
+  return effectiveMarkRecord(marks, date, goalId, stepIndex)?.mark
 }
 
 export function movedCount(marks: MarkRecord[], goalId: string, stepIndex: number): number {

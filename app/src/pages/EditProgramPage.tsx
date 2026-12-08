@@ -5,6 +5,7 @@ import ScreenHeader from '../components/ScreenHeader/ScreenHeader'
 import ProgramFit, { type ProgramStep } from '../components/ProgramFit/ProgramFit'
 import EmptyState from '../components/EmptyState/EmptyState'
 import Button from '../components/ui/Button'
+import Textarea from '../components/ui/Textarea'
 import { saveProgramEdit, useAppData } from '../lib/store'
 import { dateLabelRu } from '../lib/dates'
 import { programDefaultDays } from '../utils/days'
@@ -16,8 +17,9 @@ export default function EditProgramPage() {
   const navigate = useNavigate()
   const { goalId } = useParams()
   const data = useAppData()
-  const [steps, setSteps] = useState<ProgramStep[] | null>(null)
   const goal = data.goals.find((item) => item.id === goalId && item.steps.length > 0)
+  const [steps, setSteps] = useState<ProgramStep[] | null>(null)
+  const [titleDraft, setTitleDraft] = useState(goal?.title ?? '')
 
   if (!goal) {
     return (
@@ -36,7 +38,8 @@ export default function EditProgramPage() {
 
   const view = steps ?? goal.steps.map((step) => ({ ...step, removed: false }))
   const keptCount = view.filter((step) => !step.removed && step.title.trim()).length
-  const dirty = steps !== null
+  const titleChanged = titleDraft.trim() !== goal.title
+  const dirty = steps !== null || titleChanged
   // новый шаг без названных дней получает пару с наименьшим наложением
   // на занятые дни — включая шаги этой же цели
   const programSlot = data.goals.filter((item) => item.steps.length > 0).length
@@ -44,7 +47,7 @@ export default function EditProgramPage() {
 
   const save = () => {
     if (!dirty || keptCount === 0) return
-    saveProgramEdit(goal.id, view)
+    saveProgramEdit(goal.id, view, titleDraft)
     navigate('/today')
   }
 
@@ -55,8 +58,16 @@ export default function EditProgramPage() {
         {goal.programStart ? (
           <p className={pageStyles.tomorrowLine}>Программа с {dateLabelRu(goal.programStart)}</p>
         ) : null}
+        {/* цель тоже слово человека: испорченное название правится здесь, без нового онбординга */}
+        <Textarea
+          label="Название цели"
+          rows={2}
+          maxLength={120}
+          value={titleDraft}
+          onChange={(event) => setTitleDraft(event.target.value)}
+        />
         <ProgramFit
-          goal={goal.title}
+          goal={titleDraft.trim() || goal.title}
           sphere={goal.sphere}
           steps={view}
           onStepsChange={setSteps}

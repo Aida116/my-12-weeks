@@ -142,6 +142,15 @@ export default function ProgramFit({
                     >
                       {openIndex === index ? 'Свернуть' : 'Настроить'}
                     </Button>
+                    {/* убрать — прямо на карточке: не прятать за «Настроить» */}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className={styles.removeBtn}
+                      onClick={() => setConfirmIndex(index)}
+                    >
+                      Убрать
+                    </Button>
                   </div>
                   {openIndex === index ? (
                     <div className={styles.panel}>
@@ -216,12 +225,6 @@ export default function ProgramFit({
                             )
                           })}
                         </div>
-                      </div>
-                      {/* удаление — отдельно от чипов, красным контуром: не спутать с минутами и днями */}
-                      <div className={styles.removeRow}>
-                        <Button variant="secondary" size="sm" className={styles.removeBtn} onClick={() => setConfirmIndex(index)}>
-                          Убрать
-                        </Button>
                       </div>
                     </div>
                   ) : null}

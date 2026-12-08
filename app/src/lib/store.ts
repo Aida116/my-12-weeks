@@ -33,6 +33,8 @@ export type MarkRecord = {
   goalId: string
   stepIndex: number
   mark: StepMark
+  // «уменьшено» хранит, сколько минут вышло на самом деле
+  shortMinutes?: number
 }
 
 export type ReviewEntryRecord = {
@@ -99,43 +101,76 @@ let cache: AppData | null = null
 
 const listeners = new Set<() => void>()
 
+// шаги-каркас из старых сборок: процессные строки без тем при первом чтении
+// уходят из данных вместе со своими отметками — индексы шагов пересобираются
+const FRAMEWORK_STEP_PREFIXES = [
+  'Выбери один маленький шаг',
+  'Вечером отметь',
+  'Посмотрим на неделю без оценок',
+]
+
+function isFrameworkStep(title: string): boolean {
+  const trimmed = (title ?? '').trim()
+  return FRAMEWORK_STEP_PREFIXES.some((prefix) => trimmed.startsWith(prefix))
+}
+
 function normalize(raw: unknown): AppData {
   if (typeof raw !== 'object' || raw === null) return { ...EMPTY }
   const value = raw as Partial<AppData>
+  const rawMarks = Array.isArray(value.marks) ? value.marks : []
+  const indexMaps = new Map<string, Map<number, number>>()
+  const goals = Array.isArray(value.goals)
+    ? value.goals.map((goal) => {
+        if (!goal || !Array.isArray(goal.steps)) return goal
+        const withMinutes = goal.steps.map((step) => {
+          if (!step) return step
+          if (typeof step.minutes === 'number') {
+            // поле уже есть: название не трогаем, кроме точного дубля числа в хвосте
+            return duplicatedMinutesTail(step)
+              ? { ...step, title: cleanStepTitle(step.title) }
+              : step
+          }
+          // неназванное — «без времени»: число, которого человек не говорил, не записывается
+          return {
+            ...step,
+            title: cleanStepTitle(step.title),
+            minutes: minutesInTitle(step.title) ?? 0,
+          }
+        })
+        const finish = (steps: typeof withMinutes) => {
+          if (goal.programStart || steps.length === 0) {
+            return { ...goal, steps }
+          }
+          const firstMark = rawMarks
+            .filter((mark) => mark && mark.goalId === goal.id)
+            .map((mark) => mark.date)
+            .sort()[0]
+          return { ...goal, steps, programStart: firstMark ?? todayStamp() }
+        }
+        const kept = withMinutes.filter((step) => step && !isFrameworkStep(step.title))
+        if (kept.length === withMinutes.length) return finish(withMinutes)
+        const map = new Map<number, number>()
+        let cursor = 0
+        withMinutes.forEach((step, index) => {
+          if (step && !isFrameworkStep(step.title)) {
+            map.set(index, cursor)
+            cursor += 1
+          }
+        })
+        if (goal.id) indexMaps.set(goal.id, map)
+        return finish(kept)
+      })
+    : []
+  const marks = rawMarks.flatMap((mark) => {
+    const map = mark ? indexMaps.get(mark.goalId) : undefined
+    if (!map) return [mark]
+    const mapped = map.get(mark.stepIndex)
+    return mapped === undefined ? [] : [{ ...mark, stepIndex: mapped }]
+  })
   return {
     version: 1,
-    // старые записи до новых полей: «N минут» выезжает из названия в отдельное поле
-    // (название остаётся без чисел), цель без даты старта — день первой отметки
-    goals: Array.isArray(value.goals)
-      ? value.goals.map((goal) => {
-          if (!goal || !Array.isArray(goal.steps)) return goal
-          const withMinutes = goal.steps.map((step) => {
-            if (!step) return step
-            if (typeof step.minutes === 'number') {
-              // поле уже есть: название не трогаем, кроме точного дубля числа в хвосте
-              return duplicatedMinutesTail(step)
-                ? { ...step, title: cleanStepTitle(step.title) }
-                : step
-            }
-            return {
-              ...step,
-              title: cleanStepTitle(step.title),
-              minutes: minutesInTitle(step.title) ?? 15,
-            }
-          })
-          if (goal.programStart || goal.steps.length === 0) {
-            return { ...goal, steps: withMinutes }
-          }
-          const firstMark = Array.isArray(value.marks)
-            ? value.marks
-                .filter((mark) => mark && mark.goalId === goal.id)
-                .map((mark) => mark.date)
-                .sort()[0]
-            : undefined
-          return { ...goal, steps: withMinutes, programStart: firstMark ?? todayStamp() }
-        })
-      : [],
-    marks: Array.isArray(value.marks) ? value.marks : [],
+    goals,
+    marks,
     reviews: Array.isArray(value.reviews) ? value.reviews : [],
     returnEvents: Array.isArray(value.returnEvents) ? value.returnEvents : [],
     summaryText: typeof value.summaryText === 'string' ? value.summaryText : '',
@@ -246,6 +281,7 @@ export function confirmProgram(
 export function saveProgramEdit(
   goalId: string,
   viewSteps: { title: string; days: number[]; removed?: boolean }[],
+  goalTitle?: string,
 ): void {
   update((data) => {
     const goal = data.goals.find((item) => item.id === goalId)
@@ -272,10 +308,13 @@ export function saveProgramEdit(
       if (mapped === undefined) return []
       return [{ ...mark, stepIndex: mapped }]
     })
+    const title = goalTitle?.trim()
     return {
       ...data,
       marks,
-      goals: data.goals.map((item) => (item.id === goalId ? { ...item, steps: kept } : item)),
+      goals: data.goals.map((item) =>
+        item.id === goalId ? { ...item, steps: kept, title: title || item.title } : item,
+      ),
     }
   })
 }
@@ -287,8 +326,20 @@ function todayStamp(): string {
   ).padStart(2, '0')}`
 }
 
-export function addMark(date: string, goalId: string, stepIndex: number, mark: StepMark): void {
-  update((data) => ({ ...data, marks: [...data.marks, { date, goalId, stepIndex, mark }] }))
+export function addMark(
+  date: string,
+  goalId: string,
+  stepIndex: number,
+  mark: StepMark,
+  shortMinutes?: number,
+): void {
+  update((data) => ({
+    ...data,
+    marks: [
+      ...data.marks,
+      shortMinutes !== undefined ? { date, goalId, stepIndex, mark, shortMinutes } : { date, goalId, stepIndex, mark },
+    ],
+  }))
 }
 
 export function removeMark(date: string, goalId: string, stepIndex: number): void {

@@ -9,6 +9,7 @@ export type PlanStep = {
   title: string
   sphere: string
   status: StepStatus
+  meta?: string
   markable?: boolean
   onMark?: () => void
   onUnmark?: () => void
@@ -111,6 +112,8 @@ export default function WeekPlanList({
                   </span>
                   <span className={styles.chips}>
                     <Chip muted={step.status !== 'todo'}>{step.sphere}</Chip>
+                    {/* минуты рядом со сферой: на плане тот же формат, что в программе */}
+                    {step.meta ? <Chip muted={step.status !== 'todo'}>{step.meta}</Chip> : null}
                     {step.status !== 'todo' && step.status !== 'done' ? (
                       <Chip muted>{STATUS_LABEL[step.status]}</Chip>
                     ) : null}

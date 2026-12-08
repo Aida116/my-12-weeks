@@ -7,6 +7,9 @@ import styles from './ActionRow.module.css'
 
 type ActionStatus = 'todo' | 'done'
 
+// «Уменьшить» спрашивает число: минуты человека, не молчаливый дефолт
+const SHORTEN_MINUTES = [10, 15, 20, 25, 30]
+
 type ActionRowProps = {
   title: string
   sphere: string
@@ -14,8 +17,9 @@ type ActionRowProps = {
   statusLabel?: string
   dropped?: boolean
   movedTimes?: number
+  hasMinutes?: boolean
   onMark?: () => void
-  onShorten?: () => void
+  onShorten?: (minutes: number) => void
   onMove?: () => void
   onDrop?: () => void
   onUnmark?: () => void
@@ -28,6 +32,7 @@ export default function ActionRow({
   statusLabel,
   dropped,
   movedTimes = 0,
+  hasMinutes = false,
   onMark,
   onShorten,
   onMove,
@@ -35,6 +40,7 @@ export default function ActionRow({
   onUnmark,
 }: ActionRowProps) {
   const [confirmDrop, setConfirmDrop] = useState(false)
+  const [shortenOpen, setShortenOpen] = useState(false)
   const [localDropped, setLocalDropped] = useState(false)
   const isDropped = dropped ?? localDropped
   const showMovedNote = movedTimes > 0 && status === 'todo'
@@ -94,9 +100,11 @@ export default function ActionRow({
           <div className={styles.fate}>
             <span className={styles.fateLabel}>Что сделать с шагом?</span>
             <div className={styles.fateButtons}>
-              <Button variant="secondary" size="sm" onClick={onShorten}>
-                Уменьшить
-              </Button>
+              {hasMinutes ? (
+                <Button variant="secondary" size="sm" onClick={() => setShortenOpen(true)}>
+                  Уменьшить
+                </Button>
+              ) : null}
               <Button variant="secondary" size="sm" onClick={onMove}>
                 Перенести
               </Button>
@@ -104,13 +112,48 @@ export default function ActionRow({
                 Отказаться
               </Button>
             </div>
-            <p className={styles.fateHelp}>
-              Уменьшить — короткая версия сегодня · Перенести — на завтра, без штрафов ·
-              Отказаться — честно убрать, не провал
-            </p>
+            {hasMinutes ? (
+              <p className={styles.fateHelp}>
+                Уменьшить — короткая версия сегодня · Перенести — на завтра, без штрафов ·
+                Отказаться — честно убрать, не провал
+              </p>
+            ) : (
+              <p className={styles.fateHelp}>
+                Перенести — на завтра, без штрафов · Отказаться — честно убрать, не провал
+              </p>
+            )}
+            {shortenOpen ? (
+              <div className={styles.shortenPanel}>
+                <span className={styles.shortenLabel}>Сколько сегодня получилось?</span>
+                <div className={styles.shortenChips}>
+                  {SHORTEN_MINUTES.map((minutes) => (
+                    <button
+                      key={minutes}
+                      type="button"
+                      className={styles.shortenChip}
+                      onClick={() => {
+                        setShortenOpen(false)
+                        onShorten?.(minutes)
+                      }}
+                    >
+                      {minutes} мин
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className={styles.shortenCancel}
+                  onClick={() => setShortenOpen(false)}
+                >
+                  Отмена
+                </button>
+              </div>
+            ) : null}
             {showMovedNote ? (
               <p className={styles.fateNote}>
-                Этот шаг уже переезжал. Уменьшить, перенести или отказаться — что честнее?
+                {hasMinutes
+                  ? 'Этот шаг уже переезжал. Уменьшить, перенести или отказаться — что честнее?'
+                  : 'Этот шаг уже переезжал. Перенести или отказаться — что честнее?'}
               </p>
             ) : null}
           </div>

@@ -117,11 +117,6 @@
   resize: none;
 }
 
-.removeRow {
-  border-top: 1px dashed var(--color-border);
-  padding-top: var(--spacing-sm);
-}
-
 /* удаление не должно читаться как чип минуты или дня — только красный контур */
 .removeBtn {
   border: 1px solid var(--color-error);

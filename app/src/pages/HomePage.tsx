@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import pageStyles from './Page.module.css'
 import StartCard from '../components/StartCard/StartCard'
-import { useAppData } from '../lib/store'
+import Modal from '../components/Modal/Modal'
+import { resetAll, useAppData } from '../lib/store'
 import { cycleDay, daysSinceLastMark, goalsWithProgram, weekNumber } from '../lib/derive'
 
 const HEADLINE = 'До трёх целей. 12 недель. Маленькие шаги'
@@ -12,6 +14,7 @@ const GREETING_MEET = 'Привет. Продолжим знакомство'
 export default function HomePage() {
   const navigate = useNavigate()
   const data = useAppData()
+  const [resetOpen, setResetOpen] = useState(false)
   const hasGoals = data.goals.length > 0
   const hasProgram = goalsWithProgram(data.goals).length > 0
   const mode = !hasGoals ? 'fresh' : !hasProgram ? 'started' : 'paused'
@@ -41,6 +44,26 @@ export default function HomePage() {
         onChooseGoals={() => navigate('/goals')}
         onContinue={mode === 'started' ? () => navigate('/meet') : continueCycle}
       />
+      {hasGoals ? (
+        <div className={pageStyles.actionsRow}>
+          <button type="button" className={pageStyles.quietDoor} onClick={() => setResetOpen(true)}>
+            Начать заново
+          </button>
+        </div>
+      ) : null}
+      {resetOpen ? (
+        <Modal
+          title="Начать заново?"
+          text="Цели, отметки и встречи этого цикла сотрутся с телефона. Вернуть их будет нельзя"
+          confirmLabel="Да, стереть"
+          cancelLabel="Оставить"
+          onConfirm={() => {
+            resetAll()
+            setResetOpen(false)
+          }}
+          onCancel={() => setResetOpen(false)}
+        />
+      ) : null}
     </main>
   )
 }
