@@ -179,6 +179,13 @@ export default function ProgramFit({
                       </div>
                       <div className={styles.panelRow}>
                         <span className={styles.panelLabel}>В какие дни?</span>
+                        <button
+                          type="button"
+                          className={styles.allDaysBtn}
+                          onClick={() => updateStep(index, { days: [1, 2, 3, 4, 5, 6, 7] })}
+                        >
+                          На все дни
+                        </button>
                         <div className={styles.panelChips}>
                           {WEEK_DAY_LABELS.map((label, dayIndex) => {
                             const day = dayIndex + 1
@@ -248,7 +255,8 @@ export default function ProgramFit({
           Добавить шаг
         </Button>
       </form>
-      {onAdvise ? (
+      {/* без модели блока советчика нет вовсе: ни кнопки, ни упоминания, что что-то не подключено */}
+      {onAdvise && !adviceOffline ? (
         <div className={styles.adviceRow}>
           <Button
             size="sm"

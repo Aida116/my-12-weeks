@@ -146,11 +146,28 @@
   color: var(--color-text);
 }
 
+/* выбранный день залит акцентом: включённое видно с первого взгляда, снятое возвращается тапом */
 .chipActive {
   border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-strong);
+  background: var(--color-accent);
+  color: var(--color-bg);
   font-weight: 600;
+}
+
+/* тихая команда рядом с чипами дней: выбрать все семь одним нажатием */
+.allDaysBtn {
+  margin: 0;
+  padding: 0.2rem 0.1rem;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  color: var(--color-accent-strong);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.allDaysBtn:hover {
+  filter: brightness(0.9);
 }
 
 @keyframes panelIn {

@@ -18,6 +18,7 @@ type ActionRowProps = {
   onShorten?: () => void
   onMove?: () => void
   onDrop?: () => void
+  onUnmark?: () => void
 }
 
 export default function ActionRow({
@@ -31,6 +32,7 @@ export default function ActionRow({
   onShorten,
   onMove,
   onDrop,
+  onUnmark,
 }: ActionRowProps) {
   const [confirmDrop, setConfirmDrop] = useState(false)
   const [localDropped, setLocalDropped] = useState(false)
@@ -75,14 +77,18 @@ export default function ActionRow({
         </Chip>
         {status === 'done' && statusLabel ? <Chip muted>{statusLabel}</Chip> : null}
       </div>
+      {status === 'done' ? (
+        <div className={styles.actions}>
+          <Button variant="secondary" size="sm" onClick={onUnmark}>
+            Снять
+          </Button>
+        </div>
+      ) : null}
       {status === 'todo' ? (
         <>
           <div className={styles.actions}>
             <Button size="sm" onClick={onMark}>
               Отметить
-            </Button>
-            <Button variant="secondary" size="sm" onClick={onShorten}>
-              Сделать короткую версию
             </Button>
           </div>
           <div className={styles.fate}>

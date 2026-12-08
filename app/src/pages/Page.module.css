@@ -65,6 +65,7 @@
   height: calc(var(--spacing-xl) * 2.5);
 }
 
+/* тихая дверь — без подчёркивания: в остальных строках подчёркивания нет, дверь не исключение */
 .quietDoor {
   margin: var(--spacing-lg) 0 0;
   padding: 0;
@@ -76,12 +77,13 @@
   background: none;
   border: none;
   text-align: left;
-  text-decoration: underline;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .quietDoor:hover {
   filter: brightness(0.9);
+  text-decoration: underline;
 }
 
 .doorsRow {

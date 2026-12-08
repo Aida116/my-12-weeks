@@ -427,8 +427,8 @@ export default function MeetCompanionPage() {
           days: step.days,
           minutes: stepMinutes(step),
         }))
-      // в ветке тем «зачем» — ответ на «как хочется», в ветке слов — на «что станет возможным»
-      const vision = fromTopic ? answer2.trim() : answer3.trim()
+      // «зачем» — только ответ на «что станет возможным»; в ветке тем этого вопроса нет, «зачем» остаётся пустым
+      const vision = answer3.trim()
       confirmProgram(
         targetId,
         draft.goal,
@@ -691,10 +691,10 @@ export default function MeetCompanionPage() {
               <>
                 <CompanionDialog>
                   {topic?.kind === 'chip'
-                    ? `Вот цель: ${draft.goal}. Назови первый шаг — и пойдём дальше`
-                    : `Вот цель из твоих слов: ${draft.goal}. Назови первый шаг — и пойдём дальше`}
+                    ? `Вот цель: ${draft.goal}`
+                    : `Вот цель из твоих слов: ${draft.goal}`}
                 </CompanionDialog>
-                <p className={styles.quietHint}>Модель сейчас не подключена — назови шаг сам</p>
+                <p className={styles.quietHint}>Назови первый шаг — остальное добавишь потом</p>
               </>
             ) : draft.guessed === true ? (
               <>
@@ -716,7 +716,7 @@ export default function MeetCompanionPage() {
                 {/* ответ на вопрос о цели стоит сразу под вопросом, карточка шагов — ниже */}
                 <div className={pageStyles.actionsRow}>
                   <Button disabled={stepCount === 0} onClick={() => setScene('confirmed')}>
-                    Да, это она
+                    Всё верно
                   </Button>
                   <Button variant="secondary" onClick={() => setScene('other')}>
                     Сказать иначе
@@ -754,7 +754,7 @@ export default function MeetCompanionPage() {
             {fallbackUsed || draft.guessed === true ? (
               <div className={pageStyles.actionsRow}>
                 <Button disabled={stepCount === 0} onClick={() => setScene('confirmed')}>
-                  Да, это она
+                  Всё верно
                 </Button>
                 <Button variant="secondary" onClick={() => setScene('other')}>
                   Сказать иначе
