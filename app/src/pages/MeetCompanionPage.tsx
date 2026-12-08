@@ -241,8 +241,10 @@ export default function MeetCompanionPage() {
   const [adviceBusy, setAdviceBusy] = useState(false)
   const adviceLeftRef = useRef(3)
 
-  // слот программы: вторая цель получает вт·чт·сб, третья — ср·пт·вс
+  // слот программы и занятые дни: новая пара дней обходит расписания других целей
+  // и дни из слов человека — шаги не должны складываться в один день
   const programSlot = data.goals.filter((goal) => goal.steps.length > 0).length
+  const takenDays = data.goals.flatMap((goal) => goal.steps.map((step) => step.days))
 
   const activeSteps = (): GoalStep[] => {
     if (!draft || draft.kind !== 'goal') return []
@@ -264,7 +266,7 @@ export default function MeetCompanionPage() {
     if (!advice || !draft || draft.kind !== 'goal') return
     const current = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
     // дни от кода сдвигаем под слот этой программы, названные человеком не трогаем
-    const days = advice.daysSource === 'default' ? programDefaultDays(programSlot) : advice.days
+    const days = advice.daysSource === 'default' ? programDefaultDays(programSlot, takenDays) : advice.days
     setProgramSteps([...current, { title: advice.title, days, removed: false }])
     setAdvice(null)
   }
@@ -316,7 +318,7 @@ export default function MeetCompanionPage() {
             ? []
             : result.steps.map((step) => ({
                 ...step,
-                days: shiftDays ? programDefaultDays(programSlot) : step.days,
+                days: shiftDays ? programDefaultDays(programSlot, takenDays) : step.days,
                 removed: false,
               })),
         )
@@ -702,7 +704,7 @@ export default function MeetCompanionPage() {
               onAdvise={advise}
               onAcceptAdvice={acceptAdvice}
               onDismissAdvice={() => setAdvice(null)}
-              defaultDays={programDefaultDays(programSlot)}
+              defaultDays={programDefaultDays(programSlot, takenDays)}
             />
             {fallbackUsed || draft.guessed === true ? (
               <div className={pageStyles.actionsRow}>
@@ -732,7 +734,7 @@ export default function MeetCompanionPage() {
               onAdvise={advise}
               onAcceptAdvice={acceptAdvice}
               onDismissAdvice={() => setAdvice(null)}
-              defaultDays={programDefaultDays(programSlot)}
+              defaultDays={programDefaultDays(programSlot, takenDays)}
             />
             {weeklyMinutes > 0 ? (
               <Notice>

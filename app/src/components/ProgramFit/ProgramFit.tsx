@@ -88,8 +88,8 @@ export default function ProgramFit({
   const addStep = () => {
     const title = cleanEntry(addDraft)
     if (!title || title.length > 160) return
-    // дни человек не называл — дефолт со сдвигом, поправит кнопкой «Изменить»
-    applySteps([...view, { title, days: defaultDays ?? [1, 3, 5], removed: false }])
+    // дни человек не называл — дефолт-пара со сдвигом, поправит кнопкой «Изменить»
+    applySteps([...view, { title, days: defaultDays ?? [1, 4], removed: false }])
     setAddDraft('')
   }
 

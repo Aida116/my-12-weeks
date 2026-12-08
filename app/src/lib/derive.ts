@@ -79,11 +79,16 @@ export function cycleDay(data: AppData): number | null {
   return daysBetween(data.cycleStart, todayISO()) + 1
 }
 
-// пропуск: день после старта цикла без отметок, либо шаг перенесён или убран
+// пропуск: день после старта цикла и всех программ без отметок, либо шаг перенесён или убран
 export function weekHadSkip(data: AppData, weekStart: string): boolean {
   const today = todayISO()
   if (data.cycleStart === null) return false
-  const firstDay = data.cycleStart > weekStart ? data.cycleStart : weekStart
+  let firstDay = data.cycleStart
+  for (const goal of data.goals) {
+    if (goal.steps.length > 0 && goal.programStart && goal.programStart > firstDay) {
+      firstDay = goal.programStart
+    }
+  }
   for (const mark of data.marks) {
     if (mark.mark === 'moved' || mark.mark === 'removed') {
       if (mark.date >= weekStart && mark.date <= today) return true
@@ -96,6 +101,7 @@ export function weekHadSkip(data: AppData, weekStart: string): boolean {
 }
 
 // на недельном разборе человек смотрит на тактику, а не на цель: строка = шаг + «N из M дней»
+// дни до старта программы не входят ни в сделанные, ни в обещанные
 export function weekResultsRows(
   data: AppData,
   weekStart: string,
@@ -103,12 +109,14 @@ export function weekResultsRows(
   const dates = new Set(weekDates(weekStart))
   return data.goals.flatMap((goal) =>
     goal.steps.flatMap((step, stepIndex) => {
+      const from = goal.programStart ?? ''
       const done = data.marks.filter(
         (mark) =>
           mark.goalId === goal.id &&
           mark.stepIndex === stepIndex &&
           (mark.mark === 'done' || mark.mark === 'shortened') &&
-          dates.has(mark.date),
+          dates.has(mark.date) &&
+          mark.date >= from,
       ).length
       if (done === 0) return []
       return [
@@ -128,12 +136,14 @@ export function weekProgressRows(
   const dates = new Set(weekDates(weekStart))
   return data.goals.flatMap((goal) =>
     goal.steps.flatMap((step, stepIndex) => {
+      const from = goal.programStart ?? ''
       const done = data.marks.filter(
         (mark) =>
           mark.goalId === goal.id &&
           mark.stepIndex === stepIndex &&
           (mark.mark === 'done' || mark.mark === 'shortened') &&
-          dates.has(mark.date),
+          dates.has(mark.date) &&
+          mark.date >= from,
       ).length
       if (done === 0) return []
       return [{ action: step.title, done, total: step.days.length }]
@@ -142,11 +152,14 @@ export function weekProgressRows(
 }
 
 export function goalDoneDays(data: AppData, goalId: string): number {
+  const from = data.goals.find((goal) => goal.id === goalId)?.programStart ?? ''
   return new Set(
     data.marks
       .filter(
         (mark) =>
-          mark.goalId === goalId && (mark.mark === 'done' || mark.mark === 'shortened'),
+          mark.goalId === goalId &&
+          mark.date >= from &&
+          (mark.mark === 'done' || mark.mark === 'shortened'),
       )
       .map((mark) => mark.date),
   ).size

@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import styles from './App.module.css'
 import TopBar from './components/TopBar/TopBar'
 import HomePage from './pages/HomePage'
@@ -34,6 +34,8 @@ export default function App() {
         <Route path="/review" element={<ReviewPage />} />
         <Route path="/summary" element={<SummaryPage />} />
         {devRoutes}
+        {/* неизвестный адрес (в сборке и /admin) — тихо на начало, без белого экрана */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   )

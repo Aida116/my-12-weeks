@@ -44,8 +44,10 @@ export default function WeekPlanPage() {
     const date = addDays(weekStart, dayIndex)
     const weekday = dayIndex + 1
     const movedIn = movedOvernightKeys(data.marks, date)
-    const steps = programs.flatMap((goal) =>
-      goal.steps.flatMap((step, stepIndex) => {
+    const steps = programs.flatMap((goal) => {
+      // программа живёт с даты подтверждения: дни до неё — не «пропущено» и не «выполнено»
+      if (goal.programStart !== undefined && date < goal.programStart) return []
+      return goal.steps.flatMap((step, stepIndex) => {
         if (!step.days.includes(weekday) && !movedIn.has(`${goal.id}:${stepIndex}`)) return []
         const mark = effectiveMark(data.marks, date, goal.id, stepIndex)
         return [
@@ -61,13 +63,18 @@ export default function WeekPlanPage() {
                 : undefined,
           },
         ]
-      }),
-    )
+      })
+    })
+    const beforePrograms =
+      steps.length === 0 &&
+      date >= cycleFrom &&
+      programs.some((goal) => goal.programStart !== undefined && date < goal.programStart)
     return {
       label: dayLabel(date),
       isToday: date === TODAY,
-      // пустой день после старта цикла — это отдых по расписанию, не загадка
-      rest: steps.length === 0 && date >= cycleFrom,
+      // пустой день: до старта программ — так и пишем, после — отдых по расписанию
+      prestart: beforePrograms,
+      rest: steps.length === 0 && date >= cycleFrom && !beforePrograms,
       steps,
     }
   })

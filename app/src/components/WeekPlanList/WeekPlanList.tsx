@@ -14,7 +14,13 @@ export type PlanStep = {
   onUnmark?: () => void
 }
 
-export type PlanDay = { label: string; isToday?: boolean; rest?: boolean; steps: PlanStep[] }
+export type PlanDay = {
+  label: string
+  isToday?: boolean
+  rest?: boolean
+  prestart?: boolean
+  steps: PlanStep[]
+}
 
 type WeekPlanListProps = {
   weekNumber: number
@@ -57,6 +63,7 @@ export default function WeekPlanList({ weekNumber, trimmed = false, days, onBack
               {day.isToday ? <span className={styles.todayMark}>сегодня</span> : null}
             </h3>
             <ul className={styles.steps}>
+              {day.prestart ? <li className={styles.restLine}>до начала программ</li> : null}
               {day.rest ? <li className={styles.restLine}>отдых по расписанию</li> : null}
               {day.steps.map((step) => (
                 <li key={step.title} className={styles.step}>

@@ -36,13 +36,21 @@ export function cleanEntry(text: string): string {
   return text.trim().replace(/\*+$/u, '').trimEnd()
 }
 
-// дефолт трёх дней сдвигается от программы к программе: пн·ср·пт → вт·чт·сб → ср·пт·вс,
-// чтобы шаги нескольких целей не складывались в один день
-export function programDefaultDays(slot: number): number[] {
+// дефолт — пара дней, не тройка: три программы по три дня не влезают в неделю без наложений.
+// пары идут со сдвигом пн·чт → вт·пт → ср·сб, воскресенье свободное;
+// занятые дни (расписания других программ и дни из слов человека) пара обходит
+export function programDefaultDays(slot: number, taken: number[][] = []): number[] {
   const sets = [
-    [1, 3, 5],
-    [2, 4, 6],
-    [3, 5, 7],
+    [1, 4],
+    [2, 5],
+    [3, 6],
   ]
-  return sets[((slot % 3) + 3) % 3]
+  const busy = new Set(taken.flat())
+  return sets
+    .map((set, index) => ({
+      set,
+      clash: set.filter((day) => busy.has(day)).length,
+      distance: (((index - slot) % 3) + 3) % 3,
+    }))
+    .sort((a, b) => a.clash - b.clash || a.distance - b.distance)[0].set
 }

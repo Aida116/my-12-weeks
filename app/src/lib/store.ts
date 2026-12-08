@@ -16,6 +16,8 @@ export type GoalRecord = {
   steps: StepRecord[]
   startPoint?: string
   vision?: string
+  // программа считается с этого дня: дни до неё не «пропущено» и не «выполнено»
+  programStart?: string
 }
 
 export type MarkRecord = {
@@ -94,7 +96,14 @@ function normalize(raw: unknown): AppData {
   const value = raw as Partial<AppData>
   return {
     version: 1,
-    goals: Array.isArray(value.goals) ? value.goals : [],
+    // программа без даты старта (старые записи до появления поля) считается с сегодняшнего дня
+    goals: Array.isArray(value.goals)
+      ? value.goals.map((goal) =>
+          goal && Array.isArray(goal.steps) && goal.steps.length > 0 && !goal.programStart
+            ? { ...goal, programStart: todayStamp() }
+            : goal,
+        )
+      : [],
     marks: Array.isArray(value.marks) ? value.marks : [],
     reviews: Array.isArray(value.reviews) ? value.reviews : [],
     returnEvents: Array.isArray(value.returnEvents) ? value.returnEvents : [],
@@ -179,7 +188,16 @@ export function confirmProgram(
   const title = cleanEntry(rawTitle)
   update((data) => {
     const goals = [...data.goals]
-    const record = { title, sphere, steps, startPoint, vision: vision || undefined }
+    const existing =
+      goalId !== null ? goals.find((goal) => goal.id === goalId) : undefined
+    const record = {
+      title,
+      sphere,
+      steps,
+      startPoint,
+      vision: vision || undefined,
+      programStart: existing?.programStart ?? todayStamp(),
+    }
     if (goalId !== null) {
       const index = goals.findIndex((goal) => goal.id === goalId)
       if (index === -1) goals.push({ id: goalId, ...record })

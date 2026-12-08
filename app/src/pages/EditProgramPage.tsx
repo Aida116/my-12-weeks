@@ -6,7 +6,6 @@ import ProgramFit, { type ProgramStep } from '../components/ProgramFit/ProgramFi
 import EmptyState from '../components/EmptyState/EmptyState'
 import Button from '../components/ui/Button'
 import { saveProgramEdit, useAppData } from '../lib/store'
-import { programDefaultDays } from '../utils/days'
 
 const NOT_FOUND = 'Программа этой цели ещё не собрана — вернёмся к целям'
 
@@ -35,10 +34,6 @@ export default function EditProgramPage() {
 
   const view = steps ?? goal.steps.map((step) => ({ ...step, removed: false }))
   const keptCount = view.filter((step) => !step.removed && step.title.trim()).length
-  // слот этой программы: новый шаг без названных дней встаёт на её сдвинутый дефолт
-  const slot = data.goals
-    .filter((item) => item.steps.length > 0)
-    .findIndex((item) => item.id === goal.id)
 
   const save = () => {
     if (keptCount === 0) return
@@ -56,7 +51,8 @@ export default function EditProgramPage() {
           steps={view}
           onStepsChange={setSteps}
           renameSteps
-          defaultDays={programDefaultDays(Math.max(slot, 0))}
+          // новый шаг в редакторе встаёт в ритм своей программы, не на дефолтную пару
+          defaultDays={goal.steps[0]?.days ?? [1, 4]}
         />
         <div className={pageStyles.actionsRow}>
           <Button disabled={keptCount === 0} onClick={save}>
