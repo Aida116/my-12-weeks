@@ -136,7 +136,7 @@ export default function BlocksPage() {
         </Block>
         <Block title="Notice — прикидка времени">
           <Notice>
-            Получается 15–30 минут в день на все цели вместе. Много? Уменьшим шаги — программы
+            Получается 15–30 минут на шаг. Много? Уменьшим шаги — программы
             подстроятся
           </Notice>
         </Block>
@@ -153,7 +153,7 @@ export default function BlocksPage() {
         <Block title="DayProgress — прогресс дня">
           <DayProgress count={2} />
         </Block>
-        <Block title="MainActionCard — главное действие">
+        <Block title="MainActionCard — шаг дня">
           <MainActionCard title="Короткая зарядка — 7 минут" sphere="Здоровье и энергия" />
         </Block>
         <Block title="ActionRow — шаги дня">
@@ -178,7 +178,7 @@ export default function BlocksPage() {
         </Block>
         <Block title="EmptyState — день не начат">
           <EmptyState
-            message="День ещё не начат — так бывает. Главное действие уже на экране: начни с него"
+            message="День ещё не начат — так бывает. Первый шаг уже на экране: начни с него"
             actionText="Отметить"
           />
         </Block>

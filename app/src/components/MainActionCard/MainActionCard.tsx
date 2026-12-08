@@ -22,7 +22,8 @@ export default function MainActionCard({
   const kind = sphereIconKind(sphere)
   return (
     <div className={[styles.card, done ? styles.cardDone : ''].filter(Boolean).join(' ')}>
-      <span className={styles.label}>Главное действие дня</span>
+      {/* первый шаг дня — без звания «главного»: шагов столько, сколько нужно */}
+      <span className={styles.label}>Сегодня</span>
       {kind ? (
         <span className={styles.sphereBadge}>
           <SphereIcon kind={kind} />

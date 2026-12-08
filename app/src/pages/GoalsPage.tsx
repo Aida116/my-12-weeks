@@ -6,6 +6,7 @@ import GoalPicker, { type SelectedGoal } from '../components/GoalPicker/GoalPick
 import Notice from '../components/Notice/Notice'
 import Button from '../components/ui/Button'
 import { addGoal, useAppData } from '../lib/store'
+import { findSimilarGoal } from '../utils/similar'
 
 const MAX_GOALS = 3
 const COUNT_WORDS = ['Одна цель', 'Две цели', 'Три цели']
@@ -29,12 +30,24 @@ export default function GoalsPage() {
   }))
   const [zeroHint, setZeroHint] = useState(false)
   const [ownDraft, setOwnDraft] = useState('')
+  // похожая цель — мягкая проверка, не запрет: «Это она» ничего не добавляет
+  const [similarPick, setSimilarPick] = useState<{ existing: string; draft: string; sphere: string } | null>(null)
   const canAdd = goals.length < MAX_GOALS
+
+  const tryAddGoal = (draft: string, sphere: string) => {
+    const similar = findSimilarGoal(draft, data.goals)
+    if (similar) {
+      setSimilarPick({ existing: similar.title, draft, sphere })
+      return
+    }
+    addGoal(draft, sphere)
+    setZeroHint(false)
+  }
 
   // «Продолжить» забирает текст из поля, даже если Enter не нажат
   const handleContinue = () => {
     const draft = ownDraft.trim()
-    if (draft && goals.length < MAX_GOALS) addGoal(draft, 'Своя цель')
+    if (draft && goals.length < MAX_GOALS) tryAddGoal(draft, 'Своя цель')
     if (goals.length === 0 && !draft) {
       setZeroHint(true)
       return
@@ -51,13 +64,39 @@ export default function GoalsPage() {
           canAdd={canAdd}
           goals={goals}
           onAddGoal={(goal) => {
-            addGoal(goal.title, goal.sphere)
-            setZeroHint(false)
+            tryAddGoal(goal.title, goal.sphere)
           }}
           onDoubt={() => navigate('/meet')}
           onOwnDraftChange={setOwnDraft}
         />
         {goals.length > 0 ? <Notice kind="success">{successText(goals)}</Notice> : null}
+        {similarPick ? (
+          <Notice>
+            Похоже, у тебя уже есть „{similarPick.existing}“. Это то же или новое?
+            <div className={pageStyles.doorsRow}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setSimilarPick(null)
+                  setOwnDraft('')
+                }}
+              >
+                Это она
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  addGoal(similarPick.draft, similarPick.sphere)
+                  setSimilarPick(null)
+                  setOwnDraft('')
+                }}
+              >
+                Новое
+              </Button>
+            </div>
+          </Notice>
+        ) : null}
         {data.goals
           .filter((goal) => goal.steps.length > 0)
           .map((goal) => (

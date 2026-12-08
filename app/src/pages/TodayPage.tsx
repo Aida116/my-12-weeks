@@ -7,7 +7,6 @@ import ActionRow from '../components/ActionRow/ActionRow'
 import WeekProgress from '../components/WeekProgress/WeekProgress'
 import EmptyState from '../components/EmptyState/EmptyState'
 import Notice from '../components/Notice/Notice'
-import CompanionDialog from '../components/CompanionDialog/CompanionDialog'
 import Button from '../components/ui/Button'
 import { addMark, removeMark, useAppData, type AppData, type GoalRecord, type StepRecord } from '../lib/store'
 import {
@@ -17,16 +16,23 @@ import {
   goalsWithProgram,
   movedCount,
   movedOvernightKeys,
+  weekMinutesTotal,
   weekProgressRows,
 } from '../lib/derive'
 import { addDays, todayISO, weekdayIndex, weekStartISO } from '../lib/dates'
+import { stepMinutes } from '../utils/days'
+import { plural } from '../utils/plural'
 
 const TODAY = todayISO()
 
 const EMPTY_NO_GOALS = 'Здесь появится твой день — сначала выберем цели'
 const EMPTY_NO_PROGRAM = 'Программы ещё не собирались — вернёмся к знакомству'
-const FIRST_DAY_LINE = 'Первый день. Начни с главного шага — он один'
 const REST_DAY_LINE = 'По плану сегодня отдых — шагов на этот день нет'
+const MANY_STEPS_LINE = 'Много для одного дня?'
+
+function dayLoadLabel(count: number, minutes: number): string {
+  return `${count} ${plural(count, ['шаг', 'шага', 'шагов'])} · ${minutes} ${plural(minutes, ['минута', 'минуты', 'минут'])}`
+}
 
 // цели без шагов разбираются по одной: не молчим, что они ждут
 function pendingGoalsLabel(total: number): string {
@@ -66,7 +72,6 @@ export default function TodayPage() {
   const dayStarted = dayHasAnyMark(data.marks, TODAY)
   const doneCount = doneCountForDate(data.marks, TODAY)
   const progressRows = weekProgressRows(data, weekStart)
-  const firstDay = data.cycleStart !== null && data.cycleStart === TODAY
   const weekday = weekdayIndex(TODAY) + 1
   const movedIn = movedOvernightKeys(data.marks, TODAY)
   const daySteps: DayStep[] = programs.flatMap((goal) =>
@@ -79,6 +84,7 @@ export default function TodayPage() {
   const main = daySteps[0]
   const mainMark = main ? effectiveMark(data.marks, TODAY, main.goal.id, main.stepIndex) : undefined
   const mainDone = mainMark === 'done' || mainMark === 'shortened'
+  const dayLoad = daySteps.reduce((sum, item) => sum + stepMinutes(item.step), 0)
   // пустой день не тупик: показываем, что ждёт завтра
   const tomorrow = addDays(TODAY, 1)
   const tomorrowWeekday = weekdayIndex(tomorrow) + 1
@@ -115,7 +121,8 @@ export default function TodayPage() {
         {main ? (
           <>
             {dayStarted ? <DayProgress count={doneCount} /> : null}
-            {firstDay ? <CompanionDialog>{FIRST_DAY_LINE}</CompanionDialog> : null}
+            {/* счёт дня честный: шагов столько, сколько нужно, время — сумма полей минут */}
+            <p className={pageStyles.tomorrowLine}>{dayLoadLabel(daySteps.length, dayLoad)}</p>
             <MainActionCard
               title={main.step.title}
               sphere={main.goal.sphere}
@@ -143,6 +150,7 @@ export default function TodayPage() {
                 )
               })}
             </div>
+            {daySteps.length > 5 ? <p className={pageStyles.tomorrowLine}>{MANY_STEPS_LINE}</p> : null}
             <div className={pageStyles.doorsRow}>
               <button
                 type="button"
@@ -184,7 +192,7 @@ export default function TodayPage() {
             </div>
           </div>
         )}
-        <WeekProgress rows={progressRows} />
+        <WeekProgress rows={progressRows} minutes={weekMinutesTotal(data, weekStart)} />
         {pendingGoals.length > 0 ? (
           <div className={pageStyles.pendingCard}>
             <span>{pendingGoalsLabel(pendingGoals.length)}</span>

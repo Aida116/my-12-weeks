@@ -1,4 +1,4 @@
-# Screens Specification: MY 12 WEEKS
+﻿# Screens Specification: MY 12 WEEKS
 
 ## Entities
 
@@ -71,7 +71,7 @@ interface Screen {
 - route: "/onboarding"
 - roles: ["nastya", "companion"]
 - priority: mvp
-- componentsHint: ["CompanionDialog — вопросы по одному: 2 общих на цикл + по одному на каждую цель + видение", "GoalDraft — каждая цель собирается из ответов её словами", "VisionField — «зачем» одной фразой, можно пропустить", "ProgramPreview — маленькая программа каждой цели: 1–3 действия недели из примеров каркаса", "AdjustControls — убрать / уменьшить / сдвинуть шаг", "TimeEstimate — прикидка «15–30 минут в день на все цели»"]
+- componentsHint: ["CompanionDialog — вопросы по одному: 2 общих на цикл + по одному на каждую цель + видение", "GoalDraft — каждая цель собирается из ответов её словами", "VisionField — «зачем» одной фразой, можно пропустить", "ProgramPreview — маленькая программа каждой цели: 1–3 действия недели из слов человека", "AdjustControls — убрать / уменьшить / сдвинуть шаг", "TimeEstimate — прикидка «15–30 минут на шаг»"]
 - dataReads: ["direction.frameworks", "user.answers"]
 - dataWrites: ["goal.text", "goal.vision", "program.weekly_actions", "week.plan"]
 - actions:

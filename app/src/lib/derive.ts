@@ -1,6 +1,7 @@
 import type { AppData, GoalRecord, MarkRecord, StepMark } from './store'
 import { addDays, daysBetween, todayISO, weekStartISO } from './dates'
 import { plural } from '../utils/plural'
+import { stepMinutes } from '../utils/days'
 
 export function effectiveMark(
   marks: MarkRecord[],
@@ -154,6 +155,28 @@ export function weekProgressRows(
       if (done === 0) return []
       return [{ action: step.title, done, total: step.days.length }]
     }),
+  )
+}
+
+// сумма минут сделанного за неделю: минуты шага × сколько раз он был сделан
+export function weekMinutesTotal(data: AppData, weekStart: string): number {
+  const dates = new Set(weekDates(weekStart))
+  return data.goals.reduce(
+    (sum, goal) =>
+      sum +
+      goal.steps.reduce((goalSum, step, stepIndex) => {
+        const from = goal.programStart ?? ''
+        const done = data.marks.filter(
+          (mark) =>
+            mark.goalId === goal.id &&
+            mark.stepIndex === stepIndex &&
+            (mark.mark === 'done' || mark.mark === 'shortened') &&
+            dates.has(mark.date) &&
+            mark.date >= from,
+        ).length
+        return goalSum + done * stepMinutes(step)
+      }, 0),
+    0,
   )
 }
 

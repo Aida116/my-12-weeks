@@ -22,6 +22,7 @@ import { readChipTheme } from '../lib/chipTheme'
 import { DOUBT_CHIPS, TOPIC_REFINEMENTS } from '../lib/doubtChips'
 import { confirmProgram, useAppData, type StepRecord } from '../lib/store'
 import { cleanEntry, cleanStepTitle, programDefaultDays, stepMinutes } from '../utils/days'
+import { findSimilarGoal } from '../utils/similar'
 
 // рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
 // цитировать можно только слова, набранные руками, — ярлык с плашки не цитируется
@@ -30,13 +31,8 @@ const QUESTION_WISH = 'А как хочется, чтобы было?'
 const QUESTION_POSSIBLE = 'Что тогда станет возможным?'
 const ANSWER_PLACEHOLDER = 'Своими словами, как есть'
 
-// заготовка-каркас: только механика приложения, никаких тем, которых не было в словах
-const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7]
-const PROCESS_STEPS = [
-  { title: 'Выбери один маленький шаг и поставь на завтра', days: EVERY_DAY },
-  { title: 'Вечером отметь сделанное — двух минут хватит', days: EVERY_DAY },
-  { title: 'Посмотрим на неделю без оценок', days: [7] },
-]
+// заготовку шагов убрали (решение Аиды 08.12: шаги называет человек, каркас не подставляем)
+const OWN_STEP_PLACEHOLDER = 'Например: прогуляться 15 минут'
 
 const PICK_LINE = 'Начнём с одной из тем — выбери'
 const PICK_OWN_DOOR = 'или напиши своими словами'
@@ -215,12 +211,12 @@ export default function MeetCompanionPage() {
   const [answer3, setAnswer3] = useState(() => demo?.a3 ?? '')
   const [draft, setDraft] = useState<CompanionDraft | null>(() =>
     demo?.goal && (demo?.confirm || demo?.direct)
-      ? { kind: 'goal', goal: demo.goal, steps: demo.steps ?? PROCESS_STEPS }
+      ? { kind: 'goal', goal: demo.goal, steps: demo.steps ?? [] }
       : null,
   )
   const [programSteps, setProgramSteps] = useState<ProgramStep[] | null>(() =>
     demo?.goal && (demo?.confirm || demo?.direct)
-      ? (demo.steps ?? PROCESS_STEPS).map((step) => ({ ...step, removed: false }))
+      ? (demo.steps ?? []).map((step) => ({ ...step, removed: false }))
       : null,
   )
   const [scene, setScene] = useState<Scene>(() => {
@@ -280,8 +276,8 @@ export default function MeetCompanionPage() {
       return
     }
     if (kind === 'goalish') {
-      setDraft({ kind: 'goal', goal: shortLine(text, 80), steps: PROCESS_STEPS })
-      setProgramSteps(PROCESS_STEPS.map((step) => ({ ...step, removed: false })))
+      setDraft({ kind: 'goal', goal: shortLine(text, 80), steps: [] })
+      setProgramSteps([])
       setFallbackUsed(true)
       setScene('goal')
       return
@@ -383,8 +379,8 @@ export default function MeetCompanionPage() {
   const submitOpen = () => {
     const trimmed = other.trim()
     if (!trimmed || !topic) return
-    setDraft({ kind: 'goal', goal: shortLine(trimmed, 80), steps: PROCESS_STEPS })
-    setProgramSteps(PROCESS_STEPS.map((step) => ({ ...step, removed: false })))
+    setDraft({ kind: 'goal', goal: shortLine(trimmed, 80), steps: [] })
+    setProgramSteps([])
     setFallbackUsed(true)
     setOther('')
     setScene('goal')
@@ -399,7 +395,16 @@ export default function MeetCompanionPage() {
     setScene('ask1')
   }
 
-  const confirmPrograms = () => {
+  // похожая цель — мягкая проверка перед записью: «Это она» пишет шаги в существующую цель
+  const similarGoal =
+    draft?.kind === 'goal' && topic
+      ? findSimilarGoal(
+          draft.goal,
+          data.goals.filter((goal) => goal.id !== topic.goalId),
+        )
+      : null
+
+  const confirmInto = (targetId: string | null) => {
     if (draft?.kind === 'goal' && topic) {
       const raw = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
       const steps: StepRecord[] = raw
@@ -413,7 +418,7 @@ export default function MeetCompanionPage() {
       // в ветке тем «зачем» — ответ на «как хочется», в ветке слов — на «что станет возможным»
       const vision = fromTopic ? answer2.trim() : answer3.trim()
       confirmProgram(
-        topic.goalId,
+        targetId,
         draft.goal,
         topic.sphere || 'Своя цель',
         steps,
@@ -423,6 +428,8 @@ export default function MeetCompanionPage() {
     }
     navigate('/today')
   }
+
+  const confirmPrograms = () => confirmInto(topic?.goalId ?? null)
 
   const programRows =
     draft?.kind === 'goal'
@@ -657,7 +664,7 @@ export default function MeetCompanionPage() {
           <>
             {fallbackUsed ? (
               <>
-                <CompanionDialog>Вот каркас из твоих слов — на первой неделе поправим</CompanionDialog>
+                <CompanionDialog>Вот цель из твоих слов: {draft.goal}. Назови первый шаг — и пойдём дальше</CompanionDialog>
                 <p className={styles.quietHint}>Модель сейчас не подключена — назови шаг сам</p>
               </>
             ) : draft.guessed === true ? (
@@ -695,7 +702,11 @@ export default function MeetCompanionPage() {
               goal={draft.goal}
               compact={!fallbackUsed && (topic?.kind !== 'chip' || draft.guessed === true)}
               addPlaceholder={
-                draft.negated && goalWantsInstead(draft.goal) ? 'что будешь делать вместо?' : undefined
+                draft.negated && goalWantsInstead(draft.goal)
+                  ? 'что будешь делать вместо?'
+                  : fallbackUsed || draft.guessed === true
+                    ? OWN_STEP_PLACEHOLDER
+                    : undefined
               }
               vision={fromTopic ? undefined : answer3.trim() || undefined}
               words={fromTopic && answer2.trim() ? answer2.trim() : undefined}
@@ -725,6 +736,19 @@ export default function MeetCompanionPage() {
         ) : null}
         {scene === 'confirmed' && draft?.kind === 'goal' ? (
           <>
+            {similarGoal ? (
+              <Notice>
+                Похоже, у тебя уже есть „{similarGoal.title}“. Это то же или новое?
+                <div className={pageStyles.actionsRow}>
+                  <Button size="sm" onClick={() => confirmInto(similarGoal.id)}>
+                    Это она
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => confirmInto(null)}>
+                    Новое
+                  </Button>
+                </div>
+              </Notice>
+            ) : null}
             <ProgramFit
               goal={draft.goal}
               vision={fromTopic ? undefined : answer3.trim() || undefined}
