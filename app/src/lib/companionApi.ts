@@ -44,7 +44,7 @@ export type CompanionDraft = GoalDraft | CareMessage
 
 export async function requestGoalDraft(answers: string[], sphere = ''): Promise<CompanionDraft | null> {
   if (!LIVE_AI) return null
-  // позиции фиксированы (тема, как сейчас, как хочется, что станет возможным): пропуски уходят пустыми
+  // позиции фиксированы (тема, как сейчас, как через 12 недель, зачем): пропуски уходят пустыми
   const filled = answers.map((answer) => answer.trim())
   if (!filled.some((answer) => answer.length > 0)) return null
   const negated = filled.some((answer) => NEGATION_HINT_RE.test(answer))

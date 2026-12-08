@@ -7,6 +7,8 @@
   --color-border: #EADDD3;
   --color-success: #6B9E78;
   --color-error: #C15B50;
+  /* Производная ошибки: текст destructive-кнопок — контраст 4.5:1 */
+  --color-error-strong: #A84A40;
 
   /* Шрифты */
   --font-heading: 'Golos Text', sans-serif;

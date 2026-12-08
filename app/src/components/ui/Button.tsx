@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import styles from './Button.module.css'
 
 type ButtonProps = {
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'danger'
   size?: 'md' | 'sm'
   children: ReactNode
 } & ButtonHTMLAttributes<HTMLButtonElement>
@@ -16,7 +16,9 @@ export default function Button({
 }: ButtonProps) {
   const classes = [
     styles.button,
-    variant === 'secondary' ? styles.secondary : styles.primary,
+    variant === 'secondary' ? styles.secondary : '',
+    variant === 'danger' ? styles.danger : '',
+    variant === 'primary' ? styles.primary : '',
     size === 'sm' ? styles.sm : '',
     className ?? '',
   ]

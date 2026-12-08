@@ -45,6 +45,22 @@
   transform: translateY(0) scale(0.97);
 }
 
+/* разрушительное действие: красный контур, фон как у вторичной */
+.danger {
+  background: var(--color-bg);
+  color: var(--color-error-strong);
+  border-color: var(--color-error);
+}
+
+.danger:hover {
+  border-color: var(--color-error-strong);
+  transform: translateY(-1px);
+}
+
+.danger:active {
+  transform: translateY(0) scale(0.97);
+}
+
 .sm {
   font-size: var(--font-size-small);
   padding: 0.45rem 0.9rem;

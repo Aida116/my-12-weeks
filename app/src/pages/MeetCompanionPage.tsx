@@ -6,6 +6,7 @@ import ScreenHeader from '../components/ScreenHeader/ScreenHeader'
 import CompanionDialog from '../components/CompanionDialog/CompanionDialog'
 import QuestionFlow from '../components/QuestionFlow/QuestionFlow'
 import ProgramFit, { type ProgramStep } from '../components/ProgramFit/ProgramFit'
+import FrameSummary from '../components/FrameSummary/FrameSummary'
 import Notice from '../components/Notice/Notice'
 import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
@@ -27,8 +28,8 @@ import { findSimilarGoal } from '../utils/similar'
 // рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
 // цитировать можно только слова, набранные руками, — ярлык с плашки не цитируется
 const QUESTION_NOW = 'Что сейчас мешает?'
-const QUESTION_WISH = 'А как хочется, чтобы было?'
-const QUESTION_POSSIBLE = 'Что тогда станет возможным?'
+const QUESTION_WISH = 'Как это выглядит через 12 недель?'
+const QUESTION_POSSIBLE = 'Зачем тебе это?'
 const ANSWER_PLACEHOLDER = 'Своими словами, как есть'
 
 // заготовку шагов убрали (решение Аиды 08.12: шаги называет человек, каркас не подставляем)
@@ -39,7 +40,8 @@ const PICK_OWN_DOOR = 'или напиши своими словами'
 const OPEN_QUESTION = 'Назови одним действием, что хочешь делать — соберу каркас'
 const OPEN_PLACEHOLDER = 'Например: интервальное питание'
 // переспрос один раз: без «зачем» программа собирается, но строка остаётся пустой
-const POSSIBLE_AGAIN = 'Даже примерно — что тогда станет возможным?'
+const POSSIBLE_AGAIN = 'Даже примерно — зачем тебе это?'
+const WISH_AGAIN = 'Даже примерно — как это выглядит через 12 недель?'
 const CIRCUMSTANCE_FALLBACK =
   'Такое по шагам не собирается, и программа подождёт. Важнее то, что рядом есть живые люди'
 const SAY_OTHER = 'Скажи по-другому — своими словами'
@@ -60,6 +62,47 @@ const CIRCUMSTANCE_HINTS = [
   'не хочется ничего',
 ]
 const GOAL_HINTS = ['хочу', 'буду', 'начать', 'больше', 'меньше', 'научиться', 'стать']
+
+// заглушка — не ответ на вопрос рамки: эхо вопроса, эхо цели или короткое «не знаю»
+const STUB_HINTS = [
+  'не знаю',
+  'незнаю',
+  'хз',
+  'без понятия',
+  'нет идей',
+  'не придумал',
+  'не придумала',
+  'ну конечно',
+  'как обычно',
+  'как всегда',
+  'все хорошо',
+  'всё хорошо',
+  'все нормально',
+  'всё нормально',
+  'все ок',
+  'всё ок',
+  'все норм',
+  'всё норм',
+  'хочется чтобы',
+  'хочу чтобы',
+  'как хочется',
+  'чтобы было',
+  'затрудняюсь',
+]
+const STUB_NON_ANSWERS = new Set(['да', 'нет', 'ок', 'хорошо', 'ладно', 'угу', 'ага', 'хм', 'хмм', 'неа', 'норм', 'пожалуй'])
+
+function isStubAnswer(text: string, topicTitle: string): boolean {
+  const lower = text.trim().toLowerCase()
+  if (!lower) return false
+  if (STUB_HINTS.some((hint) => lower.includes(hint))) return true
+  const bare = lower.replace(/[^а-яёa-z-]/g, '').trim()
+  if (STUB_NON_ANSWERS.has(bare)) return true
+  // эхо цели: каждое слово ответа уже есть в названии цели — «накопить» на «зачем»
+  const words = lower.split(/\s+/).filter((word) => word.replace(/[^а-яёa-z-]/g, '').length >= 3)
+  if (words.length === 0) return false
+  const topicWords = topicTitle.trim().toLowerCase().split(/\s+/)
+  return words.every((word) => topicWords.includes(word))
+}
 
 const CARE_PATTERNS = [
   'не хочу жить',
@@ -235,8 +278,10 @@ export default function MeetCompanionPage() {
     return 'ask1'
   })
   const [fallbackUsed, setFallbackUsed] = useState(false)
-  // «Что тогда станет возможным?» переспрашивается один раз, потом идём с пустым «зачем»
+  // «Зачем тебе это?» переспрашивается один раз, потом идём с пустым «зачем»
   const [ask3Again, setAsk3Again] = useState(false)
+  // «Как это выглядит через 12 недель?» — тот же переспрос для заглушек
+  const [ask2Again, setAsk2Again] = useState(false)
   const [other, setOther] = useState('')
   const [pickOwn, setPickOwn] = useState(false)
   const [refineOwn, setRefineOwn] = useState(false)
@@ -299,7 +344,7 @@ export default function MeetCompanionPage() {
 
   const runRequest = (now: string, wish: string, possible: string, extra = '') => {
     if (!topic) return
-    // позиции фиксированы: тема, как сейчас, как хочется, что станет возможным — пропуски пустыми
+    // позиции фиксированы: тема, как сейчас, как через 12 недель, зачем — пропуски пустыми
     const full = [topic.title, now, wish, possible, extra]
     const words = full.filter((word) => word.trim())
     if (words.length === 0) return
@@ -316,6 +361,8 @@ export default function MeetCompanionPage() {
         applyFallbackDraft(words[words.length - 1])
         return
       }
+      // название цели — только тема человека: склейка ответов моделью в название не проходит
+      if (result.kind === 'goal') result.goal = shortLine(topic.title, 80)
       setDraft(result)
       if (result.kind === 'goal') {
         // шаги из общих приёмов не показываем: пусть человек назовёт свой первый шаг
@@ -434,7 +481,7 @@ export default function MeetCompanionPage() {
           days: step.days,
           minutes: stepMinutes(step),
         }))
-      // «зачем» — только ответ на «что станет возможным»; в ветке тем этого вопроса нет, «зачем» остаётся пустым
+      // «зачем» — только ответ на «Зачем тебе это?»; в ветке тем этого вопроса нет, «зачем» остаётся пустым
       const vision = answer3.trim()
       confirmProgram(
         targetId,
@@ -630,15 +677,26 @@ export default function MeetCompanionPage() {
             <Exchange question={firstQuestion} answer={answer1} />
             <QuestionFlow
               question={
-                answer1.trim() ? `Сейчас — „${echoOf(answer1)}“. ${QUESTION_WISH}` : QUESTION_WISH
+                ask2Again
+                  ? WISH_AGAIN
+                  : answer1.trim()
+                    ? `Сейчас — „${echoOf(answer1)}“. ${QUESTION_WISH}`
+                    : QUESTION_WISH
               }
               placeholder={ANSWER_PLACEHOLDER}
               optional
               onAnswer={(answer) => {
-                setAnswer2(answer)
+                // заглушка переспрашивается один раз, второй раз идём как с пропуском
+                const stub = isStubAnswer(answer, topic?.title ?? '')
+                if (!ask2Again && stub) {
+                  setAsk2Again(true)
+                  return
+                }
+                const value = ask2Again && stub ? '' : answer
+                setAnswer2(value)
                 // в ветке тем третий вопрос не задаётся: после «как хочется» — сразу программа
                 if (fromTopic) {
-                  runRequest(answer1, answer, '')
+                  runRequest(answer1, value, '')
                   return
                 }
                 setScene('ask3')
@@ -669,8 +727,15 @@ export default function MeetCompanionPage() {
               placeholder={ANSWER_PLACEHOLDER}
               optional
               onAnswer={(answer) => {
-                setAnswer3(answer)
-                runRequest(answer1, answer2, answer)
+                // заглушка переспрашивается один раз, второй раз — пустое «зачем»
+                const stub = isStubAnswer(answer, topic?.title ?? '')
+                if (!ask3Again && stub) {
+                  setAsk3Again(true)
+                  return
+                }
+                const value = ask3Again && stub ? '' : answer
+                setAnswer3(value)
+                runRequest(answer1, answer2, value)
               }}
               onSkip={() => {
                 // первый пропуск — переспрос; второй — идём дальше с пустым «зачем»
@@ -684,12 +749,26 @@ export default function MeetCompanionPage() {
             />
           </>
         ) : null}
-        {scene === 'waiting' || scene === 'goal' || scene === 'confirmed' || scene === 'message' || scene === 'openAsk' ? (
+        {scene === 'waiting' || scene === 'message' || scene === 'openAsk' ? (
           <>
             <Exchange question={firstQuestion} answer={answer1} />
             <Exchange question={QUESTION_WISH} answer={answer2} />
             {fromTopic ? null : <Exchange question={QUESTION_POSSIBLE} answer={answer3} />}
           </>
+        ) : null}
+        {scene === 'goal' || scene === 'confirmed' ? (
+          // карточка-итог вместо повтора вопрос-ответ: три ответа одним взглядом
+          <FrameSummary
+            rows={
+              fromTopic
+                ? [{ label: 'Через 12 недель', text: answer2 }]
+                : [
+                    { label: 'Сейчас', text: answer1 },
+                    { label: 'Через 12 недель', text: answer2 },
+                    { label: 'Зачем', text: answer3 },
+                  ]
+            }
+          />
         ) : null}
         {collecting ? <p className={styles.collecting}>{WAITING_LINE}</p> : null}
         {scene === 'goal' && draft?.kind === 'goal' ? (
@@ -744,7 +823,6 @@ export default function MeetCompanionPage() {
                     ? OWN_STEP_PLACEHOLDER
                     : undefined
               }
-              vision={fromTopic ? undefined : answer3.trim() || undefined}
               words={fromTopic && answer2.trim() ? answer2.trim() : undefined}
               actions={draft.steps}
               steps={programSteps ?? undefined}
@@ -787,7 +865,6 @@ export default function MeetCompanionPage() {
             ) : null}
             <ProgramFit
               goal={draft.goal}
-              vision={fromTopic ? undefined : answer3.trim() || undefined}
               words={fromTopic && answer2.trim() ? answer2.trim() : undefined}
               actions={draft.steps}
               steps={programSteps ?? undefined}
