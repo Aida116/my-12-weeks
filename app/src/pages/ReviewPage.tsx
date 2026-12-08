@@ -70,7 +70,10 @@ export default function ReviewPage() {
   const results = weekResultsRows(data, weekStart)
   const hadSkip = weekHadSkip(data, weekStart)
   // «закончилась» — только в воскресенье: в остальные дни заголовок не врёт про время
-  const weekOver = weekdayIndex(todayISO()) === 6
+  const weekdayNow = weekdayIndex(todayISO())
+  const weekOver = weekdayNow === 6
+  // окно встречи: воскресенье и до вечера понедельника — запас на пропущенное воскресенье
+  const windowOpen = weekOver || (weekdayNow === 0 && new Date().getHours() < 21)
   const fullQuestions = hadSkip ? QUESTIONS : QUESTIONS.slice(0, 2)
   const questions = mode === 'quick' ? QUESTIONS.slice(0, 1) : fullQuestions
   const step = entries.length
@@ -238,6 +241,14 @@ export default function ReviewPage() {
     <main className={pageStyles.page}>
       <ScreenHeader title="Встреча с собой" icon="cup" />
       <div className={pageStyles.stack}>
+        {!windowOpen ? (
+          <EmptyState
+            message="Встреча собирается в воскресенье. Неделя ещё идёт"
+            actionText="Вернуться к сегодня"
+            onAction={() => navigate('/today')}
+          />
+        ) : (
+          <>
         <CompanionDialog variant="lead">
           {weekOver
             ? 'Неделя закончилась. Посмотрим на неё без оценок'
@@ -328,6 +339,8 @@ export default function ReviewPage() {
             actionText="Вернуться к шагу"
             onAction={() => navigate('/today')}
           />
+        )}
+          </>
         )}
       </div>
     </main>
