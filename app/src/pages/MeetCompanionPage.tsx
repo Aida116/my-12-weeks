@@ -30,7 +30,12 @@ import { findSimilarGoal } from '../utils/similar'
 const QUESTION_NOW = 'Что сейчас мешает?'
 const QUESTION_WISH = 'Как это выглядит через 12 недель?'
 const QUESTION_POSSIBLE = 'Зачем тебе это?'
-const ANSWER_PLACEHOLDER = 'Своими словами, как есть'
+// плейсхолдер показывает форму ответа, а не повторяет приветствие
+const NOW_PLACEHOLDER = 'Например: сил не остаётся к вечеру'
+const WISH_PLACEHOLDER = 'Например: 30 000 на счёте'
+const WHY_PLACEHOLDER = 'Например: спокойнее планировать месяц'
+const PICK_OWN_PLACEHOLDER = 'Например: выучить итальянский'
+const REFINE_PLACEHOLDER = 'Например: вставать до семи'
 
 // заготовку шагов убрали (решение Аиды 08.12: шаги называет человек, каркас не подставляем)
 const OWN_STEP_PLACEHOLDER = 'Например: интервальное питание'
@@ -42,25 +47,9 @@ const OPEN_PLACEHOLDER = 'Например: интервальное питан�
 // переспрос один раз: без «зачем» программа собирается, но строка остаётся пустой
 const POSSIBLE_AGAIN = 'Даже примерно — зачем тебе это?'
 const WISH_AGAIN = 'Даже примерно — как это выглядит через 12 недель?'
-const CIRCUMSTANCE_FALLBACK =
-  'Такое по шагам не собирается, и программа подождёт. Важнее то, что рядом есть живые люди'
 const SAY_OTHER = 'Скажи по-другому — своими словами'
 const WAITING_LINE = 'Секунду, смотрю на твои слова'
 
-const CIRCUMSTANCE_HINTS = [
-  'деньги',
-  'долг',
-  'кредит',
-  'болезн',
-  'болею',
-  'болит',
-  'умер',
-  'утрата',
-  'похорон',
-  'уволил',
-  'ничего не хочу',
-  'не хочется ничего',
-]
 const GOAL_HINTS = ['хочу', 'буду', 'начать', 'больше', 'меньше', 'научиться', 'стать']
 
 // заглушка — не ответ на вопрос рамки: эхо вопроса, эхо цели или короткое «не знаю»
@@ -166,8 +155,9 @@ function shortLine(text: string, limit: number): string {
 
 // эхо-реакция без модели: первая фраза ответа человека в цитате
 function echoOf(text: string): string {
-  const cut = text.trim().split(/[,.;:!?]/)[0].trim()
-  return cut ? shortLine(cut, 40) : ''
+  const trimmed = text.trim()
+  const cut = trimmed.split(/[,.;:!?]/)[0].trim()
+  return shortLine(cut || trimmed, 40)
 }
 
 function countWord(total: number): string {
@@ -192,11 +182,10 @@ function timesLabel(total: number): string {
   return `${total} раз`
 }
 
-type FallbackKind = 'circumstance' | 'open' | 'goalish'
+type FallbackKind = 'open' | 'goalish'
 
 function fallbackKind(text: string): FallbackKind {
   const lower = text.toLowerCase()
-  if (CIRCUMSTANCE_HINTS.some((hint) => lower.includes(hint))) return 'circumstance'
   if (GOAL_HINTS.some((hint) => lower.includes(hint))) return 'goalish'
   return 'open'
 }
@@ -324,12 +313,6 @@ export default function MeetCompanionPage() {
 
   const applyFallbackDraft = (text: string) => {
     const kind = fallbackKind(text)
-    if (kind === 'circumstance') {
-      setDraft({ kind: 'message', message: CIRCUMSTANCE_FALLBACK })
-      setProgramSteps(null)
-      setScene('message')
-      return
-    }
     if (kind === 'goalish') {
       // цель — тема человека (слова с Целей или выбор из плашек), не последний ответ:
       // ответ рамки в названии цели — порча данных («похудеть» → «Буду счастлива»)
@@ -348,8 +331,10 @@ export default function MeetCompanionPage() {
     const full = [topic.title, now, wish, possible, extra]
     const words = full.filter((word) => word.trim())
     if (words.length === 0) return
-    if (callsLeft.current <= 0) {
-      applyFallbackDraft(words[words.length - 1])
+    // ответы рамки («что мешает», «12 недель», «зачем») шагом не становятся:
+    // без модели решение принимает тема, шаг спросим отдельно
+    if (callsLeft.current <= 0 || !LIVE_AI) {
+      applyFallbackDraft(topic.title)
       return
     }
     callsLeft.current -= 1
@@ -358,7 +343,7 @@ export default function MeetCompanionPage() {
     requestGoalDraft(full, topic.sphere).then((result) => {
       setCollecting(false)
       if (result === null) {
-        applyFallbackDraft(words[words.length - 1])
+        applyFallbackDraft(topic.title)
         return
       }
       // название цели — только тема человека: склейка ответов моделью в название не проходит
@@ -511,8 +496,10 @@ export default function MeetCompanionPage() {
   )
   const singleStep = programRows.length === 1 ? programRows[0] : null
 
-  const goalIndex = data.goals.findIndex((goal) => goal.id === topic?.goalId)
-  const goalNumber = goalIndex + 1
+  // счётчик «Цель N из N» считает пройденное (собранные программы), а не позицию в списке
+  const doneCount = data.goals.filter((goal) => goal.steps.length > 0).length
+  // приветствие одно на весь поток: показываем, пока ни одна программа не собрана
+  const introSeen = doneCount > 0
   // интервью продолжает только цели без шагов — с готовыми программами работаем с экрана «Цели»
   const openGoals = data.goals.filter((goal) => goal.steps.length === 0)
 
@@ -534,15 +521,17 @@ export default function MeetCompanionPage() {
     <main className={pageStyles.page}>
       <ScreenHeader title="Знакомство" />
       <div className={pageStyles.stack}>
-        {data.goals.length > 1 && goalNumber > 0 ? (
+        {data.goals.length > 1 && topic?.goalId ? (
           <p className={styles.goalCounter}>
-            Цель {goalNumber} из {data.goals.length}
+            Цель {doneCount + 1} из {data.goals.length}
           </p>
         ) : null}
-        <CompanionDialog>
-          Привет! Я буду рядом все 12 недель. Поговорим про твои цели — отвечай своими
-          словами, как есть. Это не экзамен
-        </CompanionDialog>
+        {!introSeen ? (
+          <CompanionDialog>
+            Привет! Я буду рядом все 12 недель. Поговорим про твою цель — отвечай своими
+            словами, как есть. Это не экзамен
+          </CompanionDialog>
+        ) : null}
         {topic && scene !== 'pick' && topic.kind !== 'chip' ? (
           <CompanionDialog>
             {topic.kind === 'words'
@@ -598,7 +587,7 @@ export default function MeetCompanionPage() {
                 <Input
                   label={PICK_OWN_DOOR}
                   hideLabel
-                  placeholder={ANSWER_PLACEHOLDER}
+                  placeholder={PICK_OWN_PLACEHOLDER}
                   value={other}
                   onChange={(event) => setOther(event.target.value)}
                 />
@@ -637,7 +626,7 @@ export default function MeetCompanionPage() {
                 <Input
                   label={refineQuestion}
                   hideLabel
-                  placeholder={ANSWER_PLACEHOLDER}
+                  placeholder={REFINE_PLACEHOLDER}
                   value={refineText}
                   onChange={(event) => setRefineText(event.target.value)}
                 />
@@ -652,15 +641,15 @@ export default function MeetCompanionPage() {
             )}
           </>
         ) : null}
-        {scene === 'ask1' && data.goals.length > 1 && goalNumber > 1 ? (
+        {scene === 'ask1' && data.goals.length > 1 && doneCount > 0 ? (
           <p className={styles.quietHint}>
-            {goalNumber === 2 ? 'Вторая' : 'Третья'} цель. Те же три вопроса, но про другое
+            {doneCount === 1 ? 'Вторая' : 'Третья'} цель. Те же три вопросы, но про другое
           </p>
         ) : null}
         {scene === 'ask1' ? (
           <QuestionFlow
             question={QUESTION_NOW}
-            placeholder={ANSWER_PLACEHOLDER}
+            placeholder={NOW_PLACEHOLDER}
             optional
             onAnswer={(answer) => {
               setAnswer1(answer)
@@ -680,10 +669,10 @@ export default function MeetCompanionPage() {
                 ask2Again
                   ? WISH_AGAIN
                   : answer1.trim()
-                    ? `Сейчас — „${echoOf(answer1)}“. ${QUESTION_WISH}`
+                    ? `Твой ответ: „${echoOf(answer1)}“. ${QUESTION_WISH}`
                     : QUESTION_WISH
               }
-              placeholder={ANSWER_PLACEHOLDER}
+              placeholder={WISH_PLACEHOLDER}
               optional
               onAnswer={(answer) => {
                 // заглушка переспрашивается один раз, второй раз идём как с пропуском
@@ -721,10 +710,10 @@ export default function MeetCompanionPage() {
                 ask3Again
                   ? POSSIBLE_AGAIN
                   : answer2.trim()
-                    ? `Хочется — „${echoOf(answer2)}“. ${QUESTION_POSSIBLE}`
+                    ? `Твой ответ: „${echoOf(answer2)}“. ${QUESTION_POSSIBLE}`
                     : QUESTION_POSSIBLE
               }
-              placeholder={ANSWER_PLACEHOLDER}
+              placeholder={WHY_PLACEHOLDER}
               optional
               onAnswer={(answer) => {
                 // заглушка переспрашивается один раз, второй раз — пустое «зачем»
@@ -780,7 +769,7 @@ export default function MeetCompanionPage() {
                     ? `Вот цель: ${draft.goal}`
                     : `Вот цель из твоих слов: ${draft.goal}`}
                 </CompanionDialog>
-                <p className={styles.quietHint}>Назови первый шаг — остальное добавишь потом</p>
+                <p className={styles.quietHint}>Теперь первый шаг</p>
               </>
             ) : draft.guessed === true ? (
               <>

@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom'
 import pageStyles from './Page.module.css'
 import ScreenHeader from '../components/ScreenHeader/ScreenHeader'
 import GoalPicker, { type SelectedGoal } from '../components/GoalPicker/GoalPicker'
+import Modal from '../components/Modal/Modal'
 import Notice from '../components/Notice/Notice'
 import Button from '../components/ui/Button'
-import { addGoal, useAppData } from '../lib/store'
+import { addGoal, removeGoal, useAppData } from '../lib/store'
 import { findSimilarGoal } from '../utils/similar'
 
 const MAX_GOALS = 3
@@ -30,6 +31,11 @@ export default function GoalsPage() {
   }))
   const [zeroHint, setZeroHint] = useState(false)
   const [ownDraft, setOwnDraft] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState<{
+    id: string
+    title: string
+    hasSteps: boolean
+  } | null>(null)
   // похожая цель — мягкая проверка, не запрет: «Это она» ничего не добавляет
   const [similarPick, setSimilarPick] = useState<{ existing: string; draft: string; sphere: string } | null>(null)
   const canAdd = goals.length < MAX_GOALS
@@ -97,22 +103,37 @@ export default function GoalsPage() {
             </div>
           </Notice>
         ) : null}
-        {data.goals
-          .filter((goal) => goal.steps.length > 0)
-          .map((goal) => (
-            <div key={goal.id} className={pageStyles.pendingCard}>
-              <span>
-                {goal.sphere} — {goal.title}
-              </span>
+        {data.goals.map((goal) => (
+          <div key={goal.id} className={pageStyles.pendingCard}>
+            <span>
+              {goal.sphere} — {goal.title}
+            </span>
+            <span className={pageStyles.actionsRow}>
+              {goal.steps.length > 0 ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => navigate(`/program/${goal.id}`)}
+                >
+                  Изменить
+                </Button>
+              ) : null}
               <Button
                 size="sm"
-                variant="secondary"
-                onClick={() => navigate(`/program/${goal.id}`)}
+                variant="danger"
+                onClick={() =>
+                  setConfirmDelete({
+                    id: goal.id,
+                    title: goal.title,
+                    hasSteps: goal.steps.length > 0,
+                  })
+                }
               >
-                Изменить
+                Удалить
               </Button>
-            </div>
-          ))}
+            </span>
+          </div>
+        ))}
       </div>
       <div className={pageStyles.actionBarSpace} aria-hidden="true" />
       <div className={pageStyles.actionBar}>
@@ -124,6 +145,23 @@ export default function GoalsPage() {
         </span>
         <Button onClick={handleContinue}>Продолжить</Button>
       </div>
+      {confirmDelete ? (
+        <Modal
+          title={`Удалить цель «${confirmDelete.title}»?`}
+          text={
+            confirmDelete.hasSteps
+              ? 'Шаги и отметки этой цели исчезнут. Остальные цели не тронуты'
+              : 'Цель исчезнет из списка. Остальные цели не тронуты'
+          }
+          confirmLabel="Удалить"
+          cancelLabel="Оставить"
+          onConfirm={() => {
+            removeGoal(confirmDelete.id)
+            setConfirmDelete(null)
+          }}
+          onCancel={() => setConfirmDelete(null)}
+        />
+      ) : null}
     </main>
   )
 }

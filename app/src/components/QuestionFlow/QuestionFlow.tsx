@@ -116,6 +116,7 @@ export default function QuestionFlow({
       />
       <div className={styles.actions}>
         <Button
+          variant={value.trim() ? 'primary' : 'secondary'}
           disabled={!value.trim()}
           onClick={() => {
             const trimmed = value.trim()
@@ -126,9 +127,9 @@ export default function QuestionFlow({
           Ответить
         </Button>
         {optional ? (
-          <Button variant="secondary" size="sm" onClick={() => onSkip?.()}>
+          <button type="button" className={styles.skipLink} onClick={() => onSkip?.()}>
             Пропустить
-          </Button>
+          </button>
         ) : null}
       </div>
     </div>

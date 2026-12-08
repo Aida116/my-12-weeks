@@ -36,7 +36,27 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--spacing-sm);
+}
+
+/* пропуск — текстовая ссылка, не кнопка: главный вес у «Ответить» */
+.skipLink {
+  margin: 0;
+  padding: var(--spacing-xs) 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-accent-strong);
+  background: none;
+  border: none;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.skipLink:hover {
+  text-decoration: underline;
 }
 
 .inlineField {
