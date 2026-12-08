@@ -48,7 +48,7 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const START_HEADLINE = 'До трёх целей. 12 недель. Маленькие шаги'
-const START_SUBLINE = 'Не «измени жизнь» — приблизиться к тому, кем хочешь быть. Этого достаточно'
+const START_SUBLINE = 'Не «измени жизнь» — приблизься к тому, кем хочешь быть. Этого достаточно'
 
 export default function BlocksPage() {
   return (

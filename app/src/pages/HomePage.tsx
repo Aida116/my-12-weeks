@@ -7,7 +7,7 @@ import { resetAll, useAppData } from '../lib/store'
 import { cycleDay, daysSinceLastMark, goalsWithProgram, weekNumber } from '../lib/derive'
 
 const HEADLINE = 'До трёх целей. 12 недель. Маленькие шаги'
-const SUBLINE = 'Не «измени жизнь» — приблизиться к тому, кем хочешь быть. Этого достаточно'
+const SUBLINE = 'Не «измени жизнь» — приблизься к тому, кем хочешь быть. Этого достаточно'
 const GREETING_FRESH = 'Привет. Начнём с целей'
 const GREETING_MEET = 'Привет. Продолжим знакомство'
 
