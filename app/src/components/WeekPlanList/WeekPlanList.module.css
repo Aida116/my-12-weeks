@@ -53,6 +53,13 @@
   animation: todayPulse 2.4s ease-in-out infinite;
 }
 
+/* счёт шагов и минут дня — тихая строка, не оценка */
+.loadLine {
+  margin: calc(-1 * var(--spacing-xs)) 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
 .check path {
   stroke-dasharray: 1;
   animation: drawCheck 450ms ease-out backwards;
@@ -132,6 +139,21 @@
   margin: 0;
   font-size: var(--font-size-small);
   color: var(--color-text-secondary);
+}
+
+/* дверь на Итог цикла — спокойная строка, не кнопка-плитка */
+.summaryDoor {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: var(--spacing-sm) 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  text-align: left;
+  cursor: pointer;
 }
 
 .restLine {

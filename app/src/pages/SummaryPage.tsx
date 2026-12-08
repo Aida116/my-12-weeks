@@ -6,11 +6,14 @@ import Notice from '../components/Notice/Notice'
 import BeforeAfterList from '../components/BeforeAfterList/BeforeAfterList'
 import SummaryHighlights from '../components/SummaryHighlights/SummaryHighlights'
 import SummaryDoors from '../components/SummaryDoors/SummaryDoors'
+import CycleStrip from '../components/CycleStrip/CycleStrip'
+import PastCycles from '../components/PastCycles/PastCycles'
 import Modal from '../components/Modal/Modal'
 import Textarea from '../components/ui/Textarea'
 import Button from '../components/ui/Button'
 import { saveSummaryText, setPaused, startNewCycle, useAppData } from '../lib/store'
-import { goalDoneDays, returnsCount } from '../lib/derive'
+import { goalDoneDays, returnsCount, weekNumber } from '../lib/derive'
+import { dateLabelRu, todayISO } from '../lib/dates'
 import { plural } from '../utils/plural'
 
 const EMPTY_SUMMARY =
@@ -21,6 +24,7 @@ const BUILT_LINE = 'Страница готова'
 export default function SummaryPage() {
   const navigate = useNavigate()
   const data = useAppData()
+  const cycleWeek = weekNumber(data)
   const [text, setText] = useState(data.summaryText)
   const [saved, setSaved] = useState(false)
   const [built, setBuilt] = useState(false)
@@ -60,6 +64,7 @@ export default function SummaryPage() {
     <main className={pageStyles.page}>
       <ScreenHeader title="Итог 12 недель" icon="star" />
       <div className={pageStyles.stack}>
+        <CycleStrip week={cycleWeek} />
         <Notice>12 недель позади. Не спешим — посмотри, какой была дорога</Notice>
         {data.goals.length === 0 ? <Notice>{EMPTY_SUMMARY}</Notice> : null}
         {road.length > 0 ? <BeforeAfterList rows={road} /> : null}
@@ -70,6 +75,7 @@ export default function SummaryPage() {
             returnsCount={returnsCount(data)}
           />
         ) : null}
+        <PastCycles archives={data.archives} />
         <Textarea
           label="Какой была эта дорога? Пара предложений — для себя, не для отчёта"
           placeholder="Например: тяжелее, чем думала, но я здесь"
@@ -94,6 +100,7 @@ export default function SummaryPage() {
           <Notice>Показать можно только эту страницу. Личные ответы и разговоры останутся с тобой</Notice>
         ) : null}
         <SummaryDoors
+          showNewCycle={cycleWeek >= 12}
           onNewCycle={() => setCycleConfirm(true)}
           onPause={() => {
             setPaused(true)
@@ -103,9 +110,9 @@ export default function SummaryPage() {
         {cycleConfirm ? (
           <Modal
             title="Двенадцать недель закончены"
-            text="Начать новый цикл? Старые цели и отметки сохранятся в архиве"
+            text={`Цикл ${data.archives.length + 1} закроется ${dateLabelRu(todayISO())}. Цели и отметки сохранятся в архиве — вернуться к этому циклу будет нельзя`}
             confirmLabel="Начать новый цикл"
-            cancelLabel="Ещё нет"
+            cancelLabel="Остаться в цикле"
             onConfirm={() => {
               startNewCycle()
               setCycleConfirm(false)

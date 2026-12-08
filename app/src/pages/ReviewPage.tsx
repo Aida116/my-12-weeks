@@ -9,6 +9,7 @@ import WeekResults from '../components/WeekResults/WeekResults'
 import QuestionFlow from '../components/QuestionFlow/QuestionFlow'
 import ChangeProposal from '../components/ChangeProposal/ChangeProposal'
 import EmptyState from '../components/EmptyState/EmptyState'
+import Button from '../components/ui/Button'
 import { fullModeReplies, shortModeReplies } from '../assistant-replies'
 import type { ReplySetKey } from '../assistant-replies'
 import { saveReview, saveProgramEdit, useAppData, type ReviewEntryRecord } from '../lib/store'
@@ -206,6 +207,19 @@ export default function ReviewPage() {
     navigate('/today')
   }
 
+  // в воскресенье последний шаг встречи — Итог: иерархия «день → неделя → цикл»
+  const finishToSummary = () => {
+    if (mode === 'full' || mode === 'quick') {
+      persist({ mode, entries, done: true })
+    }
+    navigate('/summary')
+  }
+  const summaryDoor = weekOver ? (
+    <div className={pageStyles.actionsRow}>
+      <Button onClick={finishToSummary}>Собрать страницу</Button>
+    </div>
+  ) : null
+
   const renderCollapsed = (entry: ReviewEntryRecord) => (
     <div key={entry.questionId} className={styles.collapsed}>
       <p className={styles.collapsedQuestion}>{entry.questionText}</p>
@@ -250,6 +264,7 @@ export default function ReviewPage() {
                   actionText="Вернуться к сегодня"
                   onAction={() => navigate('/today')}
                 />
+                {summaryDoor}
               </div>
             ) : mode === null ? (
               <ReviewModeChoice onChoose={chooseMode} onSkip={() => setMode('skip')} />
@@ -299,6 +314,7 @@ export default function ReviewPage() {
                           actionText="Вернуться к сегодня"
                           onAction={finishReview}
                         />
+                        {summaryDoor}
                       </>
                     ) : null}
                   </div>

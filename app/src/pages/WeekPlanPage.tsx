@@ -6,10 +6,16 @@ import EmptyState from '../components/EmptyState/EmptyState'
 import { addMark, removeMark, useAppData, type StepMark } from '../lib/store'
 import { effectiveMark, goalsWithProgram, movedOvernightKeys, weekNumber } from '../lib/derive'
 import { addDays, dayLabel, todayISO, weekStartISO, weekdayIndex } from '../lib/dates'
+import { stepMinutes } from '../utils/days'
+import { plural } from '../utils/plural'
 
 const TODAY = todayISO()
 
 const EMPTY_PLAN = 'План недели собирается после знакомства — вернёмся к целям'
+
+function dayLoadLabel(count: number, minutes: number): string {
+  return `${count} ${plural(count, ['шаг', 'шага', 'шагов'])} · ${minutes} ${plural(minutes, ['минута', 'минуты', 'минут'])}`
+}
 
 // отметить можно только сегодня: прошедший без отметки — «пропущено», не «выполнено» задним числом
 function statusOf(mark: StepMark | undefined, date: string, cycleFrom: string) {
@@ -69,12 +75,27 @@ export default function WeekPlanPage() {
       steps.length === 0 &&
       date >= cycleFrom &&
       programs.some((goal) => goal.programStart !== undefined && date < goal.programStart)
+    // счёт дня честный: шагов столько, сколько нужно, минуты — сумма полей
+    const dayMinutes = programs.reduce((sum, goal) => {
+      if (goal.programStart !== undefined && date < goal.programStart) return sum
+      return (
+        sum +
+        goal.steps.reduce((goalSum, step, stepIndex) => {
+          if (!step.days.includes(weekday) && !movedIn.has(`${goal.id}:${stepIndex}`)) {
+            return goalSum
+          }
+          return goalSum + stepMinutes(step)
+        }, 0)
+      )
+    }, 0)
     return {
       label: dayLabel(date),
       isToday: date === TODAY,
       // пустой день: до старта программ — так и пишем, после — отдых по расписанию
       prestart: beforePrograms,
       rest: steps.length === 0 && date >= cycleFrom && !beforePrograms,
+      loadLabel: steps.length > 0 ? dayLoadLabel(steps.length, dayMinutes) : undefined,
+      many: steps.length > 5,
       steps,
     }
   })
@@ -87,6 +108,7 @@ export default function WeekPlanPage() {
           weekNumber={weekNumber(data)}
           days={days}
           onBackToToday={() => navigate('/today')}
+          onSummary={() => navigate('/summary')}
           // в воскресенье переносить некуда; на днях без шагов подсказка ни к чему
           showFootnote={weekdayIndex(TODAY) !== 6 && days.some((day) => day.steps.length > 0)}
         />

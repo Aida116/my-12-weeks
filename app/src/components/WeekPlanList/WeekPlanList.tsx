@@ -19,6 +19,8 @@ export type PlanDay = {
   isToday?: boolean
   rest?: boolean
   prestart?: boolean
+  loadLabel?: string
+  many?: boolean
   steps: PlanStep[]
 }
 
@@ -27,6 +29,7 @@ type WeekPlanListProps = {
   trimmed?: boolean
   days: PlanDay[]
   onBackToToday?: () => void
+  onSummary?: () => void
   showFootnote?: boolean
 }
 
@@ -42,6 +45,7 @@ export default function WeekPlanList({
   trimmed = false,
   days,
   onBackToToday,
+  onSummary,
   showFootnote = true,
 }: WeekPlanListProps) {
   const scrollToToday = () => {
@@ -69,6 +73,9 @@ export default function WeekPlanList({
               {day.label}
               {day.isToday ? <span className={styles.todayMark}>сегодня</span> : null}
             </h3>
+            {/* счёт дня — информация, не ограничение */}
+            {day.loadLabel ? <p className={styles.loadLine}>{day.loadLabel}</p> : null}
+            {day.many ? <p className={styles.loadLine}>Много для одного дня?</p> : null}
             <ul className={styles.steps}>
               {day.prestart ? <li className={styles.restLine}>до начала программ</li> : null}
               {day.rest ? <li className={styles.restLine}>отдых по расписанию</li> : null}
@@ -126,6 +133,11 @@ export default function WeekPlanList({
       </div>
       {showFootnote ? (
         <p className={styles.footnote}>Не успел — шаг можно перенести на завтра</p>
+      ) : null}
+      {onSummary ? (
+        <button type="button" className={styles.summaryDoor} onClick={onSummary}>
+          Итог цикла · неделя {weekNumber} из 12 ›
+        </button>
       ) : null}
     </section>
   )

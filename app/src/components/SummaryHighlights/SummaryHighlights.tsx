@@ -19,10 +19,12 @@ export default function SummaryHighlights({
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <p className={styles.line}>
-        Не дошло до конца: {unfinished.join(', ')}. Так бывает — это не провал; можно взять их в
-        новый цикл
-      </p>
+      {unfinished.length > 0 ? (
+        <p className={styles.line}>
+          Не дошло до конца: {unfinished.join(', ')}. Так бывает — это не провал; можно взять их в
+          новый цикл
+        </p>
+      ) : null}
       <p className={styles.line}>
         Возвращений за цикл: {returnsCount}. Паузы случались, а цикл продолжался. Это не серия —
         это навык
