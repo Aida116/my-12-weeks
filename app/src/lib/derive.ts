@@ -23,6 +23,18 @@ export function movedCount(marks: MarkRecord[], goalId: string, stepIndex: numbe
   ).length
 }
 
+// шаг, перенесённый накануне, приезжает на сегодня сверх расписания — один раз, без вопросов
+export function movedOvernightKeys(marks: MarkRecord[], date: string): Set<string> {
+  const from = addDays(date, -1)
+  const keys = new Set<string>()
+  for (const mark of marks) {
+    if (mark.date === from && mark.mark === 'moved') {
+      keys.add(`${mark.goalId}:${mark.stepIndex}`)
+    }
+  }
+  return keys
+}
+
 export function doneCountForDate(marks: MarkRecord[], date: string): number {
   return marks.filter(
     (mark) => mark.date === date && (mark.mark === 'done' || mark.mark === 'shortened'),

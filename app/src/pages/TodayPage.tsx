@@ -16,6 +16,7 @@ import {
   effectiveMark,
   goalsWithProgram,
   movedCount,
+  movedOvernightKeys,
   weekProgressRows,
 } from '../lib/derive'
 import { todayISO, weekdayIndex, weekStartISO } from '../lib/dates'
@@ -60,10 +61,13 @@ export default function TodayPage() {
   const progressRows = weekProgressRows(data, weekStart)
   const firstDay = data.cycleStart !== null && data.cycleStart === TODAY
   const weekday = weekdayIndex(TODAY) + 1
+  const movedIn = movedOvernightKeys(data.marks, TODAY)
   const daySteps: DayStep[] = programs.flatMap((goal) =>
-    goal.steps.flatMap((step, stepIndex) =>
-      step.days.includes(weekday) ? [{ goal, step, stepIndex }] : [],
-    ),
+    goal.steps.flatMap((step, stepIndex) => {
+      if (step.days.includes(weekday)) return [{ goal, step, stepIndex }]
+      if (movedIn.has(`${goal.id}:${stepIndex}`)) return [{ goal, step, stepIndex }]
+      return []
+    }),
   )
   const main = daySteps[0]
   const mainMark = main ? effectiveMark(data.marks, TODAY, main.goal.id, main.stepIndex) : undefined
@@ -90,15 +94,7 @@ export default function TodayPage() {
       <div className={pageStyles.stack}>
         {main ? (
           <>
-            {dayStarted ? (
-              <DayProgress count={doneCount} />
-            ) : (
-              <EmptyState
-                message="День ещё не начат — так бывает. Главное действие уже на экране: начни с него"
-                actionText="Отметить"
-                onAction={() => addMark(TODAY, main.goal.id, main.stepIndex, 'done')}
-              />
-            )}
+            {dayStarted ? <DayProgress count={doneCount} /> : null}
             {firstDay ? <CompanionDialog>{FIRST_DAY_LINE}</CompanionDialog> : null}
             <MainActionCard
               title={main.step.title}

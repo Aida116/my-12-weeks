@@ -4,7 +4,7 @@ import ScreenHeader from '../components/ScreenHeader/ScreenHeader'
 import WeekPlanList, { type PlanDay } from '../components/WeekPlanList/WeekPlanList'
 import EmptyState from '../components/EmptyState/EmptyState'
 import { addMark, removeMark, useAppData, type StepMark } from '../lib/store'
-import { effectiveMark, goalsWithProgram, weekNumber } from '../lib/derive'
+import { effectiveMark, goalsWithProgram, movedOvernightKeys, weekNumber } from '../lib/derive'
 import { addDays, dayLabel, todayISO, weekStartISO } from '../lib/dates'
 
 const TODAY = todayISO()
@@ -41,9 +41,10 @@ export default function WeekPlanPage() {
   const days: PlanDay[] = Array.from({ length: 7 }, (_, dayIndex) => {
     const date = addDays(weekStart, dayIndex)
     const weekday = dayIndex + 1
+    const movedIn = movedOvernightKeys(data.marks, date)
     const steps = programs.flatMap((goal) =>
       goal.steps.flatMap((step, stepIndex) => {
-        if (!step.days.includes(weekday)) return []
+        if (!step.days.includes(weekday) && !movedIn.has(`${goal.id}:${stepIndex}`)) return []
         const mark = effectiveMark(data.marks, date, goal.id, stepIndex)
         return [
           {

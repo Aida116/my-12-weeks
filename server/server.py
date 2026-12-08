@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import urllib.request
 import urllib.error
@@ -6,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HOST = '127.0.0.1'
 PORT = 5198
-ENV_PATH = r'c:\project\secrets\.env'
+ENV_PATH = os.environ.get('MY12_ENV_PATH')
 CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions'
 MODEL = 'openai/gpt-oss-20b'
 MODEL_TIMEOUT_S = 3.5
@@ -92,6 +93,9 @@ REWRITE_PROMPT = (
 
 
 def load_api_key():
+    if not ENV_PATH:
+        print('MY12_ENV_PATH is not set: server answers 503, app falls back to drafts')
+        return None
     try:
         text = open(ENV_PATH, encoding='utf-8').read()
     except OSError:
