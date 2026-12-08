@@ -103,6 +103,32 @@
   color: var(--color-text-secondary);
 }
 
+/* название шага — многострочное поле на всю ширину: текст переносится, а не прячется на 360px */
+.titleField {
+  flex: 1 1 100%;
+}
+
+.titleField textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.4rem;
+  font-size: var(--font-size-small);
+  padding: 0.45rem 0.7rem;
+  resize: none;
+}
+
+.removeRow {
+  border-top: 1px dashed var(--color-border);
+  padding-top: var(--spacing-sm);
+}
+
+/* удаление не должно читаться как чип минуты или дня — только красный контур */
+.removeBtn {
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+  background: var(--color-bg);
+}
+
 .panelChips {
   display: flex;
   flex-wrap: wrap;

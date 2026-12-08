@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Button from '../ui/Button'
 import Chip from '../ui/Chip'
 import Input from '../ui/Input'
+import Textarea from '../ui/Textarea'
 import Modal from '../Modal/Modal'
 import CompanionDialog from '../CompanionDialog/CompanionDialog'
 import { cleanEntry, daysLabel, minutesInTitle, WEEK_DAY_LABELS } from '../../utils/days'
@@ -135,10 +136,12 @@ export default function ProgramFit({
                     <div className={styles.panel}>
                       {renameSteps ? (
                         <div className={styles.panelRow}>
-                          <Input
+                          <Textarea
                             label="Название шага"
                             hideLabel
+                            rows={2}
                             maxLength={160}
+                            className={styles.titleField}
                             value={step.title}
                             onChange={(event) => updateStep(index, { title: event.target.value })}
                           />
@@ -186,8 +189,9 @@ export default function ProgramFit({
                           })}
                         </div>
                       </div>
-                      <div className={styles.panelRow}>
-                        <Button variant="secondary" size="sm" onClick={() => setConfirmIndex(index)}>
+                      {/* удаление — отдельно от чипов, красным контуром: не спутать с минутами и днями */}
+                      <div className={styles.removeRow}>
+                        <Button variant="secondary" size="sm" className={styles.removeBtn} onClick={() => setConfirmIndex(index)}>
                           Убрать
                         </Button>
                       </div>
@@ -197,8 +201,8 @@ export default function ProgramFit({
               )}
               {confirmIndex === index ? (
                 <Modal
-                  title="Убрать шаг из недели?"
-                  text="Честно и без красного следа — это не провал. План подстроится под оставшиеся дни"
+                  title="Убрать шаг?"
+                  text="Отметки по нему тоже уйдут"
                   confirmLabel="Да, убрать"
                   cancelLabel="Оставить"
                   onConfirm={() => {

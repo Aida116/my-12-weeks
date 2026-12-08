@@ -51,3 +51,24 @@ export function dayLabel(iso: string): string {
   const month = String(date.getMonth() + 1).padStart(2, '0')
   return `${WEEKDAY_SHORT[weekdayIndex(iso)]} ${day}.${month}`
 }
+
+const MONTHS_GENITIVE = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+]
+
+// «8 декабря» — без года: цикл живёт меньше года
+export function dateLabelRu(iso: string): string {
+  const [, month, day] = iso.split('-').map(Number)
+  return `${day} ${MONTHS_GENITIVE[month - 1]}`
+}
