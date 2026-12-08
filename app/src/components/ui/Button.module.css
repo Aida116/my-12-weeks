@@ -55,9 +55,13 @@
   outline-offset: 2px;
 }
 
+/* недоступная кнопка — нейтральная, без акцентной заливки: видно, что нажать нельзя */
 .button:disabled {
-  opacity: 0.45;
-  filter: grayscale(0.5);
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+  border-color: transparent;
+  opacity: 1;
+  filter: none;
   cursor: default;
   transform: none;
   box-shadow: none;

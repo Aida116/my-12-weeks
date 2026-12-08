@@ -21,7 +21,7 @@ import {
 import { readChipTheme } from '../lib/chipTheme'
 import { DOUBT_CHIPS, TOPIC_REFINEMENTS } from '../lib/doubtChips'
 import { confirmProgram, useAppData, type StepRecord } from '../lib/store'
-import { programDefaultDays, stepMinutes } from '../utils/days'
+import { cleanEntry, cleanStepTitle, programDefaultDays, stepMinutes } from '../utils/days'
 
 // рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
 // цитировать можно только слова, набранные руками, — ярлык с плашки не цитируется
@@ -404,7 +404,12 @@ export default function MeetCompanionPage() {
       const raw = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
       const steps: StepRecord[] = raw
         .filter((step) => !step.removed)
-        .map((step) => ({ title: step.title, days: step.days, minutes: stepMinutes(step) }))
+        // хвост «N минут» из предложения модели не пишем в название: минуты идут полем
+        .map((step) => ({
+          title: cleanStepTitle(cleanEntry(step.title)),
+          days: step.days,
+          minutes: stepMinutes(step),
+        }))
       // в ветке тем «зачем» — ответ на «как хочется», в ветке слов — на «что станет возможным»
       const vision = fromTopic ? answer2.trim() : answer3.trim()
       confirmProgram(

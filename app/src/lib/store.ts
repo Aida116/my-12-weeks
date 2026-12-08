@@ -1,5 +1,11 @@
 import { useSyncExternalStore } from 'react'
-import { cleanEntry, minutesInTitle, stepMinutes } from '../utils/days'
+import {
+  cleanEntry,
+  cleanStepTitle,
+  duplicatedMinutesTail,
+  minutesInTitle,
+  stepMinutes,
+} from '../utils/days'
 
 export type StepMark = 'done' | 'shortened' | 'moved' | 'removed'
 
@@ -104,10 +110,18 @@ function normalize(raw: unknown): AppData {
       ? value.goals.map((goal) => {
           if (!goal || !Array.isArray(goal.steps)) return goal
           const withMinutes = goal.steps.map((step) => {
-            if (!step || typeof step.minutes === 'number') return step
-            const minutes = minutesInTitle(step.title)
-            const stripped = step.title.replace(/\s*\d+\s*(?:минуты|минут|мин)/u, '').trim()
-            return { ...step, title: stripped || step.title, minutes: minutes ?? 15 }
+            if (!step) return step
+            if (typeof step.minutes === 'number') {
+              // поле уже есть: название не трогаем, кроме точного дубля числа в хвосте
+              return duplicatedMinutesTail(step)
+                ? { ...step, title: cleanStepTitle(step.title) }
+                : step
+            }
+            return {
+              ...step,
+              title: cleanStepTitle(step.title),
+              minutes: minutesInTitle(step.title) ?? 15,
+            }
           })
           if (goal.programStart || goal.steps.length === 0) {
             return { ...goal, steps: withMinutes }
@@ -239,7 +253,12 @@ export function saveProgramEdit(
     const oldCount = goal.steps.length
     const kept = viewSteps
       .filter((step) => !step.removed && step.title.trim())
-      .map((step) => ({ title: cleanEntry(step.title), days: step.days, minutes: stepMinutes(step) }))
+      // хвост «N минут» не пишем в название: минуты уже своим полем
+      .map((step) => ({
+        title: cleanStepTitle(cleanEntry(step.title)),
+        days: step.days,
+        minutes: stepMinutes(step),
+      }))
     const newIndexOf = new Map<number, number>()
     let cursor = 0
     viewSteps.forEach((step, index) => {

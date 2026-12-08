@@ -5,7 +5,7 @@ import WeekPlanList, { type PlanDay } from '../components/WeekPlanList/WeekPlanL
 import EmptyState from '../components/EmptyState/EmptyState'
 import { addMark, removeMark, useAppData, type StepMark } from '../lib/store'
 import { effectiveMark, goalsWithProgram, movedOvernightKeys, weekNumber } from '../lib/derive'
-import { addDays, dayLabel, todayISO, weekStartISO } from '../lib/dates'
+import { addDays, dayLabel, todayISO, weekStartISO, weekdayIndex } from '../lib/dates'
 
 const TODAY = todayISO()
 
@@ -87,24 +87,9 @@ export default function WeekPlanPage() {
           weekNumber={weekNumber(data)}
           days={days}
           onBackToToday={() => navigate('/today')}
+          // в воскресенье переносить некуда; на днях без шагов подсказка ни к чему
+          showFootnote={weekdayIndex(TODAY) !== 6 && days.some((day) => day.steps.length > 0)}
         />
-        <div className={pageStyles.doorsRow}>
-          <button
-            type="button"
-            className={pageStyles.quietDoor}
-            onClick={() => navigate('/meet')}
-          >
-            Другой шаг
-          </button>
-          <span className={pageStyles.doorsDot} aria-hidden="true">·</span>
-          <button
-            type="button"
-            className={pageStyles.quietDoor}
-            onClick={() => navigate('/goals')}
-          >
-            Другая цель
-          </button>
-        </div>
       </div>
     </main>
   )

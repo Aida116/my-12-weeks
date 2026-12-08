@@ -4,7 +4,8 @@ import styles from './TopBar.module.css'
 const BACK_TO: Record<string, string> = {
   '/goals': '/',
   '/meet': '/goals',
-  '/week': '/today',
+  // с плана «‹» ведёт к целям: «Вернуться к сегодня» уже есть кнопкой внутри списка
+  '/week': '/goals',
   '/return': '/today',
   '/review': '/today',
   '/summary': '/today',

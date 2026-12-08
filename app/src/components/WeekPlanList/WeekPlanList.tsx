@@ -27,6 +27,7 @@ type WeekPlanListProps = {
   trimmed?: boolean
   days: PlanDay[]
   onBackToToday?: () => void
+  showFootnote?: boolean
 }
 
 const STATUS_LABEL: Record<'missed' | 'moved' | 'shortened' | 'removed', string> = {
@@ -36,7 +37,13 @@ const STATUS_LABEL: Record<'missed' | 'moved' | 'shortened' | 'removed', string>
   removed: 'убрано',
 }
 
-export default function WeekPlanList({ weekNumber, trimmed = false, days, onBackToToday }: WeekPlanListProps) {
+export default function WeekPlanList({
+  weekNumber,
+  trimmed = false,
+  days,
+  onBackToToday,
+  showFootnote = true,
+}: WeekPlanListProps) {
   const scrollToToday = () => {
     document.getElementById('week-today')?.scrollIntoView({ block: 'start' })
   }
@@ -117,7 +124,9 @@ export default function WeekPlanList({ weekNumber, trimmed = false, days, onBack
           </section>
         ))}
       </div>
-      <p className={styles.footnote}>Не успел — шаг можно перенести на завтра</p>
+      {showFootnote ? (
+        <p className={styles.footnote}>Не успел — шаг можно перенести на завтра</p>
+      ) : null}
     </section>
   )
 }

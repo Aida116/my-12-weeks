@@ -11,12 +11,10 @@ import ChangeProposal from '../components/ChangeProposal/ChangeProposal'
 import EmptyState from '../components/EmptyState/EmptyState'
 import { fullModeReplies, shortModeReplies } from '../assistant-replies'
 import type { ReplySetKey } from '../assistant-replies'
-import { saveReview, useAppData, type ReviewEntryRecord } from '../lib/store'
+import { saveReview, saveProgramEdit, useAppData, type ReviewEntryRecord } from '../lib/store'
 import { currentWeekStart, weekHadSkip, weekHasMarks, weekResultsRows } from '../lib/derive'
 import { todayISO, weekRangeLabel, weekdayIndex } from '../lib/dates'
-
-// демо-флаг: предложение изменения пока показывается всегда — живые предложения после сдачи
-const WEEK_HAS_CHANGES = true
+import { daysLabel, programDefaultDays } from '../utils/days'
 
 type QuestionSpec = {
   id: ReplySetKey
@@ -77,6 +75,42 @@ export default function ReviewPage() {
   const step = entries.length
   const conversationDone = (mode === 'full' || mode === 'quick') && step >= questions.length
   const reviewDone = stored?.done === true
+
+  // реальное предложение вместо заглушки: шаг на всех семи днях сузить до пары.
+  // показывается только в воскресенье — изменение вносится на следующую неделю
+  const sevenDay = (() => {
+    for (const goal of data.goals) {
+      if (goal.steps.length === 0) continue
+      const index = goal.steps.findIndex((item) => item.days.length === 7)
+      if (index !== -1) return { goal, index }
+    }
+    return null
+  })()
+  const candidateDays = sevenDay
+    ? programDefaultDays(
+        data.goals.filter((goal) => goal.steps.length > 0).length,
+        data.goals.flatMap((goal) =>
+          goal.id === sevenDay.goal.id
+            ? goal.steps
+                .filter((_, i) => i !== sevenDay.index)
+                .map((item) => item.days)
+            : goal.steps.map((item) => item.days),
+        ),
+      )
+    : []
+  const acceptNarrow = () => {
+    if (!sevenDay) return
+    saveProgramEdit(
+      sevenDay.goal.id,
+      sevenDay.goal.steps.map((item, i) => ({
+        title: item.title,
+        days: i === sevenDay.index ? candidateDays : item.days,
+        minutes: item.minutes,
+        removed: false,
+      })),
+    )
+    navigate('/today')
+  }
 
   useEffect(() => {
     if (!afterFirstStep.current) {
@@ -250,10 +284,14 @@ export default function ReviewPage() {
                     ) : null}
                     {conversationDone && summaryVisible ? (
                       <>
-                        {mode === 'full' && WEEK_HAS_CHANGES ? (
+                        {mode === 'full' && weekOver && sevenDay ? (
                           <ChangeProposal
-                            goal="Зарядка"
-                            proposal="сдвинуть зарядку на утро, по вторникам и четвергам"
+                            goal={sevenDay.goal.title}
+                            stepTitle={sevenDay.goal.steps[sevenDay.index].title}
+                            newDaysLabel={daysLabel(candidateDays)}
+                            oldCount={7}
+                            newCount={candidateDays.length}
+                            onAccept={acceptNarrow}
                           />
                         ) : null}
                         <EmptyState

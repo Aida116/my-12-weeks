@@ -135,10 +135,11 @@
   gap: var(--spacing-xs);
 }
 
+/* плотный чип: семь дней недели должны влезать в один ряд на 360px */
 .chip {
   font-family: var(--font-body);
   font-size: var(--font-size-small);
-  padding: 0.2rem 0.6rem;
+  padding: 0.2rem 0.4rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-bg);

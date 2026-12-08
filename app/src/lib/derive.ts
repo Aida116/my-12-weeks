@@ -69,8 +69,14 @@ export function daysSinceLastMark(data: AppData): number | null {
 }
 
 export function weekNumber(data: AppData): number {
-  if (data.cycleStart === null) return 1
-  const weeks = Math.floor(daysBetween(data.cycleStart, todayISO()) / 7) + 1
+  // недели цикла считаются от старта первой программы: время до программ не сжигает недели
+  const starts = data.goals
+    .map((goal) => (goal.steps.length > 0 ? goal.programStart : undefined))
+    .filter((start): start is string => typeof start === 'string')
+    .sort()
+  const base = starts.length > 0 ? starts[0] : data.cycleStart
+  if (base === null) return 1
+  const weeks = Math.floor(daysBetween(base, todayISO()) / 7) + 1
   return Math.min(Math.max(weeks, 1), 12)
 }
 

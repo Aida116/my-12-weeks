@@ -32,6 +32,20 @@ export function stepMinutes(step: { minutes?: number; title: string }): number {
   return step.minutes ?? minutesInTitle(step.title) ?? 15
 }
 
+// хвост «N минут» выезжает из названия в поле минут: чистим только хвост,
+// середина названия («купить 20 минут тишины») принадлежит человеку
+export function cleanStepTitle(title: string): string {
+  return title.replace(/\s*\d+\s*(?:минуты|минут|мин)\s*$/u, '').trim() || title
+}
+
+// точный дубль: хвост названия повторяет число из поля минут — код старых версий
+// записывал и хвост «N минут», и поле с тем же числом. совпало — хвост убираем
+export function duplicatedMinutesTail(step: { minutes?: number; title: string }): boolean {
+  if (typeof step.minutes !== 'number') return false
+  const tail = /\s*(\d+)\s*(?:минуты|минут|мин)\s*$/u.exec(step.title)
+  return tail !== null && Number(tail[1]) === step.minutes
+}
+
 export function daysLabel(days: number[]): string {
   if (days.length === 7) return 'каждый день'
   return days.map((day) => WEEK_DAY_LABELS[day - 1]).join(' · ')

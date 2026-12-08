@@ -5,7 +5,14 @@ import Input from '../ui/Input'
 import Textarea from '../ui/Textarea'
 import Modal from '../Modal/Modal'
 import CompanionDialog from '../CompanionDialog/CompanionDialog'
-import { cleanEntry, daysLabel, minutesInTitle, stepMinutes, WEEK_DAY_LABELS } from '../../utils/days'
+import {
+  cleanEntry,
+  cleanStepTitle,
+  daysLabel,
+  minutesInTitle,
+  stepMinutes,
+  WEEK_DAY_LABELS,
+} from '../../utils/days'
 import type { GoalStep } from '../../lib/companionApi'
 import styles from './ProgramFit.module.css'
 
@@ -88,7 +95,8 @@ export default function ProgramFit({
     if (!raw || raw.length > 160) return
     // минуты, написанные в названии, переезжают в поле: один источник, текст без чисел
     const minutes = minutesInTitle(raw) ?? 15
-    const title = raw.replace(/\s*\d+\s*(?:минуты|минут|мин)/u, '').trim() || raw
+    // чистим только хвост: середина названия принадлежит человеку
+    const title = cleanStepTitle(raw)
     // дни человек не называл — дефолт-пара со сдвигом
     applySteps([...view, { title, days: defaultDays ?? [1, 4], minutes, removed: false }])
     setAddDraft('')
@@ -119,7 +127,10 @@ export default function ProgramFit({
               </div>
               {step.removed ? null : (
                 <>
-                  <p className={styles.daysLine}>{daysLabel(step.days)}</p>
+                  <p className={styles.daysLine}>
+                    {daysLabel(step.days)}
+                    {step.minutes !== undefined ? ` · ${step.minutes} мин` : ''}
+                  </p>
                   <div className={styles.fit}>
                     <Button
                       variant="secondary"
@@ -129,7 +140,7 @@ export default function ProgramFit({
                         setOpenIndex((current) => (current === index ? null : index))
                       }
                     >
-                      {openIndex === index ? 'Свернуть' : 'Изменить'}
+                      {openIndex === index ? 'Свернуть' : 'Настроить'}
                     </Button>
                   </div>
                   {openIndex === index ? (

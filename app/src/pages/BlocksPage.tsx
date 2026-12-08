@@ -323,7 +323,14 @@ export default function BlocksPage() {
           <GoalCheck />
         </Block>
         <Block title="ChangeProposal — изменение на следующую неделю">
-          <ChangeProposal goal="Зарядка" proposal="сдвинуть зарядку на утро, по вторникам и четвергам" />
+          <ChangeProposal
+            goal="Зарядка"
+            stepTitle="Зарядка по утрам"
+            newDaysLabel="вт · чт"
+            oldCount={7}
+            newCount={2}
+            onAccept={() => {}}
+          />
         </Block>
         <Block title="GoalSignal — цель две недели без отметок (не используется)">
           <GoalSignal goal="Откладывать деньги" />
