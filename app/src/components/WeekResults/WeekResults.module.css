@@ -1,0 +1,154 @@
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.label {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.notesLabel {
+  font-size: var(--font-size-small);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.chip {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius);
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.addEntry {
+  margin: 0;
+  padding: 0;
+  align-self: flex-start;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-text-secondary);
+  background: none;
+  border: none;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.addEntry:hover {
+  color: var(--color-accent-strong);
+}
+
+.noteChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.noteChip {
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-accent-soft);
+  border: none;
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.noteEdit {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.noteChip:hover {
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.noteInput {
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.noteAdd {
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 100ms ease-out, color 100ms ease-out, transform 100ms ease-out;
+}
+
+.noteAdd:hover {
+  color: var(--color-accent-strong);
+  border-color: var(--color-accent);
+}
+
+.noteAdd:active {
+  transform: scale(0.97);
+}
+
+.undo {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.undoButton {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  color: var(--color-accent-strong);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .noteAdd,
+  .noteChip,
+  .addEntry,
+  .undoButton {
+    min-height: 44px;
+  }
+}

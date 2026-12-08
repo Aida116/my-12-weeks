@@ -1,0 +1,91 @@
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.inlineCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-lg) var(--spacing-md);
+}
+
+.inlineQuestion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-heading);
+  line-height: var(--line-height);
+  color: var(--color-text);
+}
+
+.questionMark {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  margin-top: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.inlineField {
+  position: relative;
+}
+
+.inlineField input {
+  padding-right: 48px;
+}
+
+.send {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-accent-strong);
+  cursor: pointer;
+  transition: transform 100ms ease-out, filter 200ms ease;
+}
+
+.send svg {
+  width: 16px;
+  height: 16px;
+}
+
+.send:hover {
+  filter: brightness(0.96);
+}
+
+.send:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 640px) {
+  .inlineField input {
+    min-height: 48px;
+    padding-right: 56px;
+  }
+
+  .send {
+    width: 44px;
+    height: 44px;
+    right: 2px;
+    bottom: 2px;
+  }
+}

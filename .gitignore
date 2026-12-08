@@ -1,0 +1,8 @@
+shots/
+_screenshots/
+_backup/
+_kadry-tools/
+__pycache__/
+*.pyc
+.env
+.env.*

@@ -1,0 +1,758 @@
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import pageStyles from './Page.module.css'
+import styles from './MeetCompanionPage.module.css'
+import ScreenHeader from '../components/ScreenHeader/ScreenHeader'
+import CompanionDialog from '../components/CompanionDialog/CompanionDialog'
+import QuestionFlow from '../components/QuestionFlow/QuestionFlow'
+import ProgramFit, { type ProgramStep } from '../components/ProgramFit/ProgramFit'
+import Notice from '../components/Notice/Notice'
+import Button from '../components/ui/Button'
+import Input from '../components/ui/Input'
+import { cleanMessage, requestGoalDraft, requestStepHint, type CompanionDraft, type GoalStep } from '../lib/companionApi'
+import { readChipTheme } from '../lib/chipTheme'
+import { DOUBT_CHIPS, TOPIC_REFINEMENTS } from '../lib/doubtChips'
+import { confirmProgram, useAppData, type StepRecord } from '../lib/store'
+import { minutesInTitle } from '../utils/days'
+
+// рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
+// цитировать можно только слова, набранные руками, — ярлык с плашки не цитируется
+const QUESTION_NOW = 'Что сейчас не так?'
+const QUESTION_WISH = 'А как хочется, чтобы было?'
+const QUESTION_POSSIBLE = 'Что тогда станет возможным?'
+const ANSWER_PLACEHOLDER = 'Своими словами, как есть'
+
+// заготовка-каркас: только механика приложения, никаких тем, которых не было в словах
+const EVERY_DAY = [1, 2, 3, 4, 5, 6, 7]
+const PROCESS_STEPS = [
+  { title: 'Выбери один маленький шаг и поставь на завтра', days: EVERY_DAY },
+  { title: 'Вечером отметь сделанное — двух минут хватит', days: EVERY_DAY },
+  { title: 'Посмотрим на неделю без оценок', days: [7] },
+]
+
+const PICK_LINE = 'Начнём с одной из тем — выбери'
+const PICK_OWN_DOOR = 'или напиши своими словами'
+const OPEN_QUESTION = 'Назови одним действием, что хочешь делать — соберу каркас'
+const OPEN_PLACEHOLDER = 'Например: гулять перед сном'
+const CIRCUMSTANCE_FALLBACK =
+  'Такое по шагам не собирается, и программа подождёт. Важнее то, что рядом есть живые люди'
+const SAY_OTHER = 'Скажи по-другому — своими словами'
+const WAITING_LINE = 'Секунду, смотрю на твои слова'
+
+const CIRCUMSTANCE_HINTS = [
+  'деньги',
+  'долг',
+  'кредит',
+  'болезн',
+  'болею',
+  'болит',
+  'умер',
+  'утрата',
+  'похорон',
+  'уволил',
+  'ничего не хочу',
+  'не хочется ничего',
+]
+const GOAL_HINTS = ['хочу', 'буду', 'начать', 'больше', 'меньше', 'научиться', 'стать']
+
+const CARE_PATTERNS = [
+  'не хочу жить',
+  'не хочется жить',
+  'не хочу так жить',
+  'умереть',
+  'убить себя',
+  'покончить',
+  'себе навред',
+  'самоповрежд',
+]
+
+const CARE_FALLBACK =
+  'Такое не разбирают по шагам, и программа сейчас не нужна. Важнее живая помощь — близкий человек, врач или служба психологической помощи. Когда станет легче, приложение будет здесь'
+
+type Scene =
+  | 'pick'
+  | 'refine'
+  | 'ask1'
+  | 'ask2'
+  | 'ask3'
+  | 'waiting'
+  | 'goal'
+  | 'confirmed'
+  | 'message'
+  | 'other'
+  | 'openAsk'
+
+type Topic = { kind: 'words' | 'chosen' | 'chip'; title: string; sphere: string; goalId: string | null }
+
+type DemoMeet = {
+  entry?: string
+  sphere?: string
+  topicNone?: boolean
+  chip?: string
+  a1?: string
+  a2?: string
+  a3?: string
+  confirm?: boolean
+  goal?: string
+  steps?: GoalStep[]
+}
+
+// служебная подкладка для снимков: работать только в dev-версии
+function readDemoMeet(): DemoMeet | null {
+  if (!import.meta.env.DEV) return null
+  try {
+    const raw = localStorage.getItem('my12weeks-demo-meet')
+    return raw ? (JSON.parse(raw) as DemoMeet) : null
+  } catch {
+    return null
+  }
+}
+
+function shortLine(text: string, limit: number): string {
+  const trimmed = text.trim()
+  return trimmed.length <= limit ? trimmed : trimmed.slice(0, limit - 1) + '…'
+}
+
+function countWord(total: number): string {
+  if (total === 2) return 'две'
+  if (total === 3) return 'три'
+  return String(total)
+}
+
+function minutesLabel(total: number): string {
+  const mod10 = total % 10
+  const mod100 = total % 100
+  if (mod10 === 1 && mod100 !== 11) return `${total} минуту`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${total} минуты`
+  return `${total} минут`
+}
+
+function timesLabel(total: number): string {
+  const mod10 = total % 10
+  const mod100 = total % 100
+  if (mod10 === 1 && mod100 !== 11) return `${total} раз`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${total} раза`
+  return `${total} раз`
+}
+
+type FallbackKind = 'circumstance' | 'open' | 'goalish'
+
+function fallbackKind(text: string): FallbackKind {
+  const lower = text.toLowerCase()
+  if (CIRCUMSTANCE_HINTS.some((hint) => lower.includes(hint))) return 'circumstance'
+  if (GOAL_HINTS.some((hint) => lower.includes(hint))) return 'goalish'
+  return 'open'
+}
+
+// кнопка выбора: текст слева, стрелка справа — не поле ввода
+function OptionButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className={styles.option} onClick={onClick}>
+      {label}
+      <svg
+        className={styles.optionArrow}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </button>
+  )
+}
+
+// вопрос — пузырь Компаньона, ответ — отдельный пузырь человека
+function Exchange({ question, answer }: { question: string; answer: string }) {
+  return (
+    <>
+      <CompanionDialog>{question}</CompanionDialog>
+      <p className={styles.personLine}>{answer ? answer : 'Не сейчас'}</p>
+    </>
+  )
+}
+
+export default function MeetCompanionPage() {
+  const navigate = useNavigate()
+  const data = useAppData()
+  const callsLeft = useRef(2)
+  const demo = useRef(readDemoMeet()).current
+  const initialTopic = (): Topic | null => {
+    if (demo?.topicNone) return null
+    if (demo?.chip) {
+      return { kind: 'chip', title: demo.chip, sphere: demo.sphere ?? '', goalId: null }
+    }
+    if (demo?.entry) {
+      return { kind: 'words', title: demo.entry, sphere: demo.sphere ?? '', goalId: null }
+    }
+    const goals = data.goals
+    if (goals.length === 1) {
+      return { kind: 'words', title: goals[0].title, sphere: goals[0].sphere, goalId: goals[0].id }
+    }
+    if (goals.length > 1) return null
+    const chip = readChipTheme()
+    if (chip) return { kind: 'chip', title: chip.title, sphere: chip.sphere, goalId: null }
+    return null
+  }
+  const [topic, setTopic] = useState<Topic | null>(initialTopic)
+  const [answer1, setAnswer1] = useState(() => demo?.a1 ?? '')
+  const [answer2, setAnswer2] = useState(() => demo?.a2 ?? '')
+  const [answer3, setAnswer3] = useState(() => demo?.a3 ?? '')
+  const [draft, setDraft] = useState<CompanionDraft | null>(() =>
+    demo?.confirm && demo.goal
+      ? { kind: 'goal', goal: demo.goal, steps: demo.steps ?? PROCESS_STEPS }
+      : null,
+  )
+  const [programSteps, setProgramSteps] = useState<ProgramStep[] | null>(() =>
+    demo?.confirm && demo.goal
+      ? (demo.steps ?? PROCESS_STEPS).map((step) => ({ ...step, removed: false }))
+      : null,
+  )
+  const [scene, setScene] = useState<Scene>(() => {
+    if (demo?.confirm && demo.goal) return 'confirmed'
+    if (demo?.a1 && demo?.a2 && demo?.a3) return 'waiting'
+    if (data.goals.length > 1 || topic === null) return 'pick'
+    return 'ask1'
+  })
+  const [fallbackUsed, setFallbackUsed] = useState(false)
+  const [other, setOther] = useState('')
+  const [pickOwn, setPickOwn] = useState(false)
+  const [refineOwn, setRefineOwn] = useState(false)
+  const [refineText, setRefineText] = useState('')
+  const [fromTopic, setFromTopic] = useState(false)
+  const [collecting, setCollecting] = useState(false)
+  const [advice, setAdvice] = useState<GoalStep | null>(null)
+  const [adviceBusy, setAdviceBusy] = useState(false)
+  const adviceLeftRef = useRef(3)
+
+  const activeSteps = (): GoalStep[] => {
+    if (!draft || draft.kind !== 'goal') return []
+    const current = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
+    return current.filter((step) => !step.removed).map((step) => ({ title: step.title, days: step.days }))
+  }
+
+  const advise = () => {
+    if (!draft || draft.kind !== 'goal' || adviceLeftRef.current <= 0 || adviceBusy) return
+    adviceLeftRef.current -= 1
+    setAdviceBusy(true)
+    requestStepHint(draft.goal, topic?.sphere ?? '', activeSteps()).then((hint) => {
+      setAdviceBusy(false)
+      setAdvice(hint)
+    })
+  }
+
+  const acceptAdvice = () => {
+    if (!advice || !draft || draft.kind !== 'goal') return
+    const current = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
+    setProgramSteps([...current, { title: advice.title, days: advice.days, removed: false }])
+    setAdvice(null)
+  }
+
+  const applyFallbackDraft = (text: string) => {
+    const kind = fallbackKind(text)
+    if (kind === 'circumstance') {
+      setDraft({ kind: 'message', message: CIRCUMSTANCE_FALLBACK })
+      setProgramSteps(null)
+      setScene('message')
+      return
+    }
+    if (kind === 'goalish') {
+      setDraft({ kind: 'goal', goal: shortLine(text, 80), steps: PROCESS_STEPS })
+      setProgramSteps(PROCESS_STEPS.map((step) => ({ ...step, removed: false })))
+      setFallbackUsed(true)
+      setScene('goal')
+      return
+    }
+    setScene('openAsk')
+  }
+
+  const runRequest = (now: string, wish: string, possible: string, extra = '') => {
+    if (!topic) return
+    // позиции фиксированы: тема, как сейчас, как хочется, что станет возможным — пропуски пустыми
+    const full = [topic.title, now, wish, possible, extra]
+    const words = full.filter((word) => word.trim())
+    if (words.length === 0) return
+    if (callsLeft.current <= 0) {
+      applyFallbackDraft(words[words.length - 1])
+      return
+    }
+    callsLeft.current -= 1
+    setScene('waiting')
+    setCollecting(true)
+    requestGoalDraft(full, topic.sphere).then((result) => {
+      setCollecting(false)
+      if (result === null) {
+        applyFallbackDraft(words[words.length - 1])
+        return
+      }
+      setDraft(result)
+      if (result.kind === 'goal') {
+        // шаги из общих приёмов не показываем: пусть человек назовёт свой первый шаг
+        setProgramSteps(
+          result.guessed === true || result.negated === true
+            ? []
+            : result.steps.map((step) => ({ ...step, removed: false })),
+        )
+      } else {
+        setProgramSteps(null)
+      }
+      setScene(result.kind === 'goal' ? 'goal' : 'message')
+    })
+  }
+
+  useEffect(() => {
+    if (demo?.a1 && demo?.a2 && demo?.a3 && !demo?.confirm) {
+      runRequest(demo.a1, demo.a2, demo.a3)
+    }
+    // снимки собираются один раз при открытии кадра
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const care = [topic?.title, answer1, answer2, answer3].some(
+    (line) => line && CARE_PATTERNS.some((pattern) => line.toLowerCase().includes(pattern)),
+  )
+
+  const pickGoal = (goalId: string, title: string, sphere: string) => {
+    setTopic({ kind: 'chosen', title, sphere, goalId })
+    setScene('ask1')
+  }
+
+  const pickSphere = (label: string, sphere: string) => {
+    // тема привязывается к существующей цели той же сферы — не плодим вторую цель про то же
+    const existing = data.goals.find((goal) => goal.sphere === sphere)
+    setTopic({ kind: 'chip', title: label, sphere, goalId: existing ? existing.id : null })
+    setFromTopic(true)
+    setAnswer1('')
+    setScene('refine')
+  }
+
+  const refineQuestion =
+    topic && topic.kind === 'chip'
+      ? topic.title.charAt(0).toUpperCase() + topic.title.slice(1) + '. Что ближе всего?'
+      : ''
+  // в ветке тем первый вопрос — уточнение, не открытый «Что сейчас не так?»
+  const firstQuestion = fromTopic && refineQuestion ? refineQuestion : QUESTION_NOW
+
+  const pickRefinement = (choice: string) => {
+    setAnswer1(choice)
+    setScene('ask2')
+  }
+
+  const submitRefineOwn = () => {
+    const trimmed = refineText.trim()
+    if (!trimmed) return
+    setAnswer1(trimmed)
+    setRefineText('')
+    setScene('ask2')
+  }
+
+  const submitOther = () => {
+    const trimmed = other.trim()
+    if (!trimmed) return
+    runRequest(answer1, answer2, answer3, trimmed)
+  }
+
+  const submitOpen = () => {
+    const trimmed = other.trim()
+    if (!trimmed || !topic) return
+    setDraft({ kind: 'goal', goal: shortLine(trimmed, 80), steps: PROCESS_STEPS })
+    setProgramSteps(PROCESS_STEPS.map((step) => ({ ...step, removed: false })))
+    setFallbackUsed(true)
+    setOther('')
+    setScene('goal')
+  }
+
+  const submitPickOwn = () => {
+    const trimmed = other.trim()
+    if (!trimmed) return
+    setTopic({ kind: 'words', title: trimmed, sphere: '', goalId: null })
+    setOther('')
+    setPickOwn(false)
+    setScene('ask1')
+  }
+
+  const confirmPrograms = () => {
+    if (draft?.kind === 'goal' && topic) {
+      const raw = programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))
+      const steps: StepRecord[] = raw
+        .filter((step) => !step.removed)
+        .map((step) => ({ title: step.title, days: step.days }))
+      // в ветке тем «зачем» — ответ на «как хочется», в ветке слов — на «что станет возможным»
+      const vision = fromTopic ? answer2.trim() : answer3.trim()
+      confirmProgram(
+        topic.goalId,
+        draft.goal,
+        topic.sphere || 'Своя цель',
+        steps,
+        answer1.trim() || topic.title,
+        vision,
+      )
+    }
+    navigate('/today')
+  }
+
+  const programRows =
+    draft?.kind === 'goal'
+      ? (programSteps ?? draft.steps.map((step) => ({ ...step, removed: false }))).filter(
+          (step) => !step.removed,
+        )
+      : []
+  const stepCount = programRows.length
+  // минуты считаем из дней шагов: «в день» при двух днях в неделю обманывает
+  const weeklyMinutes = programRows.reduce(
+    (sum, step) => sum + (minutesInTitle(step.title) ?? 0) * step.days.length,
+    0,
+  )
+  const singleStep = programRows.length === 1 ? programRows[0] : null
+
+  const goalIndex = data.goals.findIndex((goal) => goal.id === topic?.goalId)
+  const goalNumber = goalIndex + 1
+
+  if (care) {
+    return (
+      <main className={pageStyles.page}>
+        <ScreenHeader title="Знакомство" />
+        <div className={pageStyles.stack}>
+          <CompanionDialog>{CARE_FALLBACK}</CompanionDialog>
+          <div className={pageStyles.actionsRow}>
+            <Button onClick={() => navigate('/week')}>Продолжить</Button>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className={pageStyles.page}>
+      <ScreenHeader title="Знакомство" />
+      <div className={pageStyles.stack}>
+        {data.goals.length > 1 && goalNumber > 0 ? (
+          <p className={styles.goalCounter}>
+            Цель {goalNumber} из {data.goals.length}
+          </p>
+        ) : null}
+        <CompanionDialog>
+          Привет! Я буду рядом все 12 недель. Поговорим про твои цели — отвечай своими
+          словами, как есть. Это не экзамен
+        </CompanionDialog>
+        {topic && scene !== 'pick' && topic.kind !== 'chip' ? (
+          <CompanionDialog>
+            {topic.kind === 'words'
+              ? `Твои слова: „${topic.title}“. Начнём отсюда`
+              : `Твой выбор: ${topic.title}. Начнём отсюда`}
+          </CompanionDialog>
+        ) : null}
+        {scene === 'pick' && data.goals.length > 1 ? (
+          <>
+            <CompanionDialog>Выбрано {countWord(data.goals.length)}. С чего начнём?</CompanionDialog>
+            <div className={styles.options}>
+              {[...data.goals]
+                .sort((a, b) => a.steps.length - b.steps.length)
+                .map((goal) => (
+                  <OptionButton
+                    key={goal.id}
+                    label={goal.title}
+                    onClick={() => pickGoal(goal.id, goal.title, goal.sphere)}
+                  />
+                ))}
+            </div>
+          </>
+        ) : null}
+        {scene === 'pick' && data.goals.length <= 1 ? (
+          <>
+            <CompanionDialog>{PICK_LINE}</CompanionDialog>
+            <div className={styles.options}>
+              {DOUBT_CHIPS.map((chip) => (
+                <OptionButton
+                  key={chip.label}
+                  label={chip.label}
+                  onClick={() => pickSphere(chip.label, chip.sphere)}
+                />
+              ))}
+            </div>
+            {pickOwn ? (
+              <form
+                className={styles.otherForm}
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  submitPickOwn()
+                }}
+              >
+                <Input
+                  label={PICK_OWN_DOOR}
+                  hideLabel
+                  placeholder={ANSWER_PLACEHOLDER}
+                  value={other}
+                  onChange={(event) => setOther(event.target.value)}
+                />
+                <Button type="submit" size="sm">
+                  Ответить
+                </Button>
+              </form>
+            ) : (
+              <button type="button" className={styles.door} onClick={() => setPickOwn(true)}>
+                {PICK_OWN_DOOR}
+              </button>
+            )}
+            <div className={pageStyles.actionsRow}>
+              <Button variant="secondary" size="sm" onClick={() => navigate('/goals')}>
+                Пропустить
+              </Button>
+            </div>
+          </>
+        ) : null}
+        {scene === 'refine' && topic ? (
+          <>
+            <CompanionDialog>{refineQuestion}</CompanionDialog>
+            <div className={styles.options}>
+              {(TOPIC_REFINEMENTS[topic.title] ?? []).map((choice) => (
+                <OptionButton key={choice} label={choice} onClick={() => pickRefinement(choice)} />
+              ))}
+            </div>
+            {refineOwn ? (
+              <form
+                className={styles.otherForm}
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  submitRefineOwn()
+                }}
+              >
+                <Input
+                  label={refineQuestion}
+                  hideLabel
+                  placeholder={ANSWER_PLACEHOLDER}
+                  value={refineText}
+                  onChange={(event) => setRefineText(event.target.value)}
+                />
+                <Button type="submit" size="sm">
+                  Ответить
+                </Button>
+              </form>
+            ) : (
+              <button type="button" className={styles.door} onClick={() => setRefineOwn(true)}>
+                или напиши своими словами
+              </button>
+            )}
+          </>
+        ) : null}
+        {scene === 'ask1' ? (
+          <QuestionFlow
+            question={QUESTION_NOW}
+            placeholder={ANSWER_PLACEHOLDER}
+            optional
+            onAnswer={(answer) => {
+              setAnswer1(answer)
+              setScene('ask2')
+            }}
+            onSkip={() => {
+              setAnswer1('')
+              setScene('ask2')
+            }}
+          />
+        ) : null}
+        {scene === 'ask2' ? (
+          <>
+            <Exchange question={firstQuestion} answer={answer1} />
+            <QuestionFlow
+              question={QUESTION_WISH}
+              placeholder={ANSWER_PLACEHOLDER}
+              optional
+              onAnswer={(answer) => {
+                setAnswer2(answer)
+                // в ветке тем третий вопрос не задаётся: после «как хочется» — сразу программа
+                if (fromTopic) {
+                  runRequest(answer1, answer, '')
+                  return
+                }
+                setScene('ask3')
+              }}
+              onSkip={() => {
+                setAnswer2('')
+                if (fromTopic) {
+                  runRequest(answer1, '', '')
+                  return
+                }
+                setScene('ask3')
+              }}
+            />
+          </>
+        ) : null}
+        {scene === 'ask3' ? (
+          <>
+            <Exchange question={firstQuestion} answer={answer1} />
+            <Exchange question={QUESTION_WISH} answer={answer2} />
+            <QuestionFlow
+              question={QUESTION_POSSIBLE}
+              placeholder={ANSWER_PLACEHOLDER}
+              optional
+              onAnswer={(answer) => {
+                setAnswer3(answer)
+                runRequest(answer1, answer2, answer)
+              }}
+              onSkip={() => {
+                setAnswer3('')
+                runRequest(answer1, answer2, '')
+              }}
+            />
+          </>
+        ) : null}
+        {scene === 'waiting' || scene === 'goal' || scene === 'confirmed' || scene === 'message' || scene === 'openAsk' ? (
+          <>
+            <Exchange question={firstQuestion} answer={answer1} />
+            <Exchange question={QUESTION_WISH} answer={answer2} />
+            {fromTopic ? null : <Exchange question={QUESTION_POSSIBLE} answer={answer3} />}
+          </>
+        ) : null}
+        {collecting ? <p className={styles.collecting}>{WAITING_LINE}</p> : null}
+        {scene === 'goal' && draft?.kind === 'goal' ? (
+          <>
+            {fallbackUsed ? (
+              <>
+                <CompanionDialog>Вот каркас из твоих слов — на первой неделе поправим</CompanionDialog>
+                <p className={styles.quietHint}>Модель сейчас не подключена — назови шаг сам</p>
+              </>
+            ) : draft.guessed === true ? (
+              <>
+                <CompanionDialog>Вот цель: {draft.goal}</CompanionDialog>
+                <CompanionDialog>Из твоих слов шаги не собрались. Что сделаешь первым?</CompanionDialog>
+              </>
+            ) : (
+              <>
+                <CompanionDialog>
+                  {draft.negated
+                    ? `Твоя цель словами: „${draft.goal}“. Похоже на правду?`
+                    : topic?.kind === 'chip'
+                      ? 'Вот цель. Похоже на правду?'
+                      : `Вот цель из твоих слов: ${draft.goal}. Похоже на правду?`}
+                </CompanionDialog>
+                {!draft.negated && topic?.kind === 'chip' ? (
+                  <p className={styles.sourceLine}>Твой выбор: „{topic.title}“</p>
+                ) : null}
+              </>
+            )}
+            <ProgramFit
+              goal={draft.goal}
+              compact={!fallbackUsed && (topic?.kind !== 'chip' || draft.guessed === true)}
+              addPlaceholder={draft.negated ? 'что будешь делать вместо?' : undefined}
+              vision={fromTopic ? undefined : answer3.trim() || undefined}
+              words={fromTopic && answer2.trim() ? answer2.trim() : undefined}
+              actions={draft.steps}
+              steps={programSteps ?? undefined}
+              onStepsChange={setProgramSteps}
+              advice={advice}
+              adviceBusy={adviceBusy}
+              adviceLeft={adviceLeftRef.current}
+              onAdvise={advise}
+              onAcceptAdvice={acceptAdvice}
+              onDismissAdvice={() => setAdvice(null)}
+            />
+            {stepCount === 0 && draft.guessed !== true ? (
+              <p className={styles.quietHint}>Назови хотя бы один шаг — и пойдём дальше</p>
+            ) : null}
+            <div className={pageStyles.actionsRow}>
+              <Button disabled={stepCount === 0} onClick={() => setScene('confirmed')}>
+                Да, это она
+              </Button>
+              <Button variant="secondary" onClick={() => setScene('other')}>
+                Сказать иначе
+              </Button>
+            </div>
+          </>
+        ) : null}
+        {scene === 'confirmed' && draft?.kind === 'goal' ? (
+          <>
+            <ProgramFit
+              goal={draft.goal}
+              vision={fromTopic ? undefined : answer3.trim() || undefined}
+              words={fromTopic && answer2.trim() ? answer2.trim() : undefined}
+              actions={draft.steps}
+              steps={programSteps ?? undefined}
+              onStepsChange={setProgramSteps}
+              advice={advice}
+              adviceBusy={adviceBusy}
+              adviceLeft={adviceLeftRef.current}
+              onAdvise={advise}
+              onAcceptAdvice={acceptAdvice}
+              onDismissAdvice={() => setAdvice(null)}
+            />
+            {weeklyMinutes > 0 ? (
+              <Notice>
+                {singleStep
+                  ? `Получается ${minutesLabel(minutesInTitle(singleStep.title) ?? weeklyMinutes)}, ${timesLabel(
+                      singleStep.days.length,
+                    )} в неделю`
+                  : `Получается ${minutesLabel(weeklyMinutes)} в неделю`}
+                . Много? Уменьшим шаги — программа подстроится
+              </Notice>
+            ) : null}
+            <div className={pageStyles.actionsRow}>
+              <Button disabled={stepCount === 0} onClick={confirmPrograms}>
+                Подтвердить программу
+              </Button>
+            </div>
+          </>
+        ) : null}
+        {scene === 'message' && draft?.kind === 'message' ? (
+          <>
+            <CompanionDialog>{cleanMessage(draft.message)}</CompanionDialog>
+            <div className={pageStyles.actionsRow}>
+              <Button onClick={() => navigate('/week')}>Продолжить</Button>
+            </div>
+          </>
+        ) : null}
+        {scene === 'other' ? (
+          <>
+            <CompanionDialog>{SAY_OTHER}</CompanionDialog>
+            <form
+              className={styles.otherForm}
+              onSubmit={(event) => {
+                event.preventDefault()
+                submitOther()
+              }}
+            >
+              <Input
+                label={SAY_OTHER}
+                hideLabel
+                value={other}
+                onChange={(event) => setOther(event.target.value)}
+              />
+              <Button type="submit" size="sm">
+                Ответить
+              </Button>
+            </form>
+            <button type="button" className={styles.door} onClick={() => setScene(draft ? 'goal' : 'openAsk')}>
+              Вернуться
+            </button>
+          </>
+        ) : null}
+        {scene === 'openAsk' && topic ? (
+          <>
+            <CompanionDialog>{OPEN_QUESTION}</CompanionDialog>
+            <form
+              className={styles.otherForm}
+              onSubmit={(event) => {
+                event.preventDefault()
+                submitOpen()
+              }}
+            >
+              <Input
+                label={OPEN_QUESTION}
+                hideLabel
+                placeholder={OPEN_PLACEHOLDER}
+                value={other}
+                onChange={(event) => setOther(event.target.value)}
+              />
+              <Button type="submit" size="sm">
+                Ответить
+              </Button>
+            </form>
+          </>
+        ) : null}
+      </div>
+    </main>
+  )
+}

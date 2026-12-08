@@ -1,0 +1,159 @@
+import type { AppData, GoalRecord, MarkRecord, StepMark } from './store'
+import { addDays, daysBetween, todayISO, weekStartISO } from './dates'
+import { plural } from '../utils/plural'
+
+export function effectiveMark(
+  marks: MarkRecord[],
+  date: string,
+  goalId: string,
+  stepIndex: number,
+): StepMark | undefined {
+  let found: StepMark | undefined
+  for (const mark of marks) {
+    if (mark.date === date && mark.goalId === goalId && mark.stepIndex === stepIndex) {
+      found = mark.mark
+    }
+  }
+  return found
+}
+
+export function movedCount(marks: MarkRecord[], goalId: string, stepIndex: number): number {
+  return marks.filter(
+    (mark) => mark.goalId === goalId && mark.stepIndex === stepIndex && mark.mark === 'moved',
+  ).length
+}
+
+export function doneCountForDate(marks: MarkRecord[], date: string): number {
+  return marks.filter(
+    (mark) => mark.date === date && (mark.mark === 'done' || mark.mark === 'shortened'),
+  ).length
+}
+
+export function dayHasAnyMark(marks: MarkRecord[], date: string): boolean {
+  return marks.some((mark) => mark.date === date)
+}
+
+function weekDates(weekStart: string): string[] {
+  return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index))
+}
+
+export function weekHasMarks(marks: MarkRecord[], weekStart: string): boolean {
+  const dates = new Set(marks.map((mark) => mark.date))
+  return weekDates(weekStart).some((date) => dates.has(date))
+}
+
+export function lastMarkDate(data: AppData): string | null {
+  let last: string | null = null
+  for (const mark of data.marks) {
+    if (last === null || mark.date > last) last = mark.date
+  }
+  return last
+}
+
+export function daysSinceLastMark(data: AppData): number | null {
+  const last = lastMarkDate(data)
+  if (last === null) return null
+  return daysBetween(last, todayISO())
+}
+
+export function weekNumber(data: AppData): number {
+  if (data.cycleStart === null) return 1
+  const weeks = Math.floor(daysBetween(data.cycleStart, todayISO()) / 7) + 1
+  return Math.min(Math.max(weeks, 1), 12)
+}
+
+export function cycleDay(data: AppData): number | null {
+  if (data.cycleStart === null) return null
+  return daysBetween(data.cycleStart, todayISO()) + 1
+}
+
+// пропуск: день после старта цикла без отметок, либо шаг перенесён или убран
+export function weekHadSkip(data: AppData, weekStart: string): boolean {
+  const today = todayISO()
+  if (data.cycleStart === null) return false
+  const firstDay = data.cycleStart > weekStart ? data.cycleStart : weekStart
+  for (const mark of data.marks) {
+    if (mark.mark === 'moved' || mark.mark === 'removed') {
+      if (mark.date >= weekStart && mark.date <= today) return true
+    }
+  }
+  for (const date of weekDates(weekStart)) {
+    if (date >= firstDay && date < today && !dayHasAnyMark(data.marks, date)) return true
+  }
+  return false
+}
+
+// на недельном разборе человек смотрит на тактику, а не на цель: строка = шаг + «N из M дней»
+export function weekResultsRows(
+  data: AppData,
+  weekStart: string,
+): { goal: string; steps: string }[] {
+  const dates = new Set(weekDates(weekStart))
+  return data.goals.flatMap((goal) =>
+    goal.steps.flatMap((step, stepIndex) => {
+      const done = data.marks.filter(
+        (mark) =>
+          mark.goalId === goal.id &&
+          mark.stepIndex === stepIndex &&
+          (mark.mark === 'done' || mark.mark === 'shortened') &&
+          dates.has(mark.date),
+      ).length
+      if (done === 0) return []
+      return [
+        {
+          goal: step.title,
+          steps: `${done} из ${step.days.length} ${plural(step.days.length, ['дня', 'дней', 'дней'])}`,
+        },
+      ]
+    }),
+  )
+}
+
+export function weekProgressRows(
+  data: AppData,
+  weekStart: string,
+): { action: string; done: number; total: number }[] {
+  const dates = new Set(weekDates(weekStart))
+  return data.goals.flatMap((goal) =>
+    goal.steps.flatMap((step, stepIndex) => {
+      const done = data.marks.filter(
+        (mark) =>
+          mark.goalId === goal.id &&
+          mark.stepIndex === stepIndex &&
+          (mark.mark === 'done' || mark.mark === 'shortened') &&
+          dates.has(mark.date),
+      ).length
+      if (done === 0) return []
+      return [{ action: step.title, done, total: step.days.length }]
+    }),
+  )
+}
+
+export function goalDoneDays(data: AppData, goalId: string): number {
+  return new Set(
+    data.marks
+      .filter(
+        (mark) =>
+          mark.goalId === goalId && (mark.mark === 'done' || mark.mark === 'shortened'),
+      )
+      .map((mark) => mark.date),
+  ).size
+}
+
+// возвращение: разрыв между соседними днями с отметками
+export function returnsCount(data: AppData): number {
+  const dates = [...new Set(data.marks.map((mark) => mark.date))].sort()
+  let returns = data.returnEvents.length
+  for (let index = 1; index < dates.length; index += 1) {
+    if (daysBetween(dates[index - 1], dates[index]) >= 2) returns += 1
+  }
+  return returns
+}
+
+export function goalsWithProgram(goals: GoalRecord[]): GoalRecord[] {
+  return goals.filter((goal) => goal.steps.length > 0)
+}
+
+export function currentWeekStart(): string {
+  return weekStartISO(todayISO())
+}

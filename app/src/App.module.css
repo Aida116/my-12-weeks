@@ -1,0 +1,6 @@
+.app {
+  min-height: 100vh;
+  padding-top: var(--safe-area-top);
+  background: var(--color-bg) url('/pattern.svg') repeat top left / 240px 240px;
+}
+

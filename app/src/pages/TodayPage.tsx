@@ -1,0 +1,169 @@
+import { useNavigate } from 'react-router-dom'
+import pageStyles from './Page.module.css'
+import ScreenHeader from '../components/ScreenHeader/ScreenHeader'
+import DayProgress from '../components/DayProgress/DayProgress'
+import MainActionCard from '../components/MainActionCard/MainActionCard'
+import ActionRow from '../components/ActionRow/ActionRow'
+import WeekProgress from '../components/WeekProgress/WeekProgress'
+import EmptyState from '../components/EmptyState/EmptyState'
+import Notice from '../components/Notice/Notice'
+import CompanionDialog from '../components/CompanionDialog/CompanionDialog'
+import Button from '../components/ui/Button'
+import { addMark, removeMark, useAppData, type AppData, type GoalRecord, type StepRecord } from '../lib/store'
+import {
+  dayHasAnyMark,
+  doneCountForDate,
+  effectiveMark,
+  goalsWithProgram,
+  movedCount,
+  weekProgressRows,
+} from '../lib/derive'
+import { todayISO, weekdayIndex, weekStartISO } from '../lib/dates'
+
+const TODAY = todayISO()
+
+const EMPTY_NO_GOALS = 'Здесь появится твой день — сначала выберем цели'
+const EMPTY_NO_PROGRAM = 'Программы ещё не собирались — вернёмся к знакомству'
+const FIRST_DAY_LINE = 'Первый день. Начни с главного шага — он один'
+const REST_DAY_LINE = 'По плану сегодня отдых — шагов на этот день нет'
+
+// цели без шагов разбираются по одной: не молчим, что они ждут
+function pendingGoalsLabel(total: number): string {
+  const mod10 = total % 10
+  const mod100 = total % 100
+  if (mod10 === 1 && mod100 !== 11) return `Ещё ${total} цель без шагов`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `Ещё ${total} цели без шагов`
+  return `Ещё ${total} целей без шагов`
+}
+
+type DayStep = { goal: GoalRecord; step: StepRecord; stepIndex: number }
+
+function stepState(data: AppData, goalId: string, stepIndex: number) {
+  const mark = effectiveMark(data.marks, TODAY, goalId, stepIndex)
+  const done = mark === 'done' || mark === 'shortened'
+  return {
+    status: done ? ('done' as const) : ('todo' as const),
+    statusLabel: mark === 'shortened' ? 'уменьшено' : undefined,
+    dropped: mark === 'removed',
+    movedTimes: movedCount(data.marks, goalId, stepIndex),
+  }
+}
+
+export default function TodayPage() {
+  const navigate = useNavigate()
+  const data = useAppData()
+  const programs = goalsWithProgram(data.goals)
+  const pendingGoals = data.goals.filter((goal) => goal.steps.length === 0)
+  const weekStart = weekStartISO(TODAY)
+  const dayStarted = dayHasAnyMark(data.marks, TODAY)
+  const doneCount = doneCountForDate(data.marks, TODAY)
+  const progressRows = weekProgressRows(data, weekStart)
+  const firstDay = data.cycleStart !== null && data.cycleStart === TODAY
+  const weekday = weekdayIndex(TODAY) + 1
+  const daySteps: DayStep[] = programs.flatMap((goal) =>
+    goal.steps.flatMap((step, stepIndex) =>
+      step.days.includes(weekday) ? [{ goal, step, stepIndex }] : [],
+    ),
+  )
+  const main = daySteps[0]
+  const mainMark = main ? effectiveMark(data.marks, TODAY, main.goal.id, main.stepIndex) : undefined
+  const mainDone = mainMark === 'done' || mainMark === 'shortened'
+
+  if (programs.length === 0) {
+    return (
+      <main className={pageStyles.page}>
+        <ScreenHeader title="Моя жизнь сегодня" icon="sun" />
+        <div className={pageStyles.stack}>
+          <EmptyState
+            message={data.goals.length > 0 ? EMPTY_NO_PROGRAM : EMPTY_NO_GOALS}
+            actionText={data.goals.length > 0 ? 'Продолжить знакомство' : 'Выбрать цели'}
+            onAction={() => navigate(data.goals.length > 0 ? '/meet' : '/goals')}
+          />
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <main className={pageStyles.page}>
+      <ScreenHeader title="Моя жизнь сегодня" icon="sun" />
+      <div className={pageStyles.stack}>
+        {main ? (
+          <>
+            {dayStarted ? (
+              <DayProgress count={doneCount} />
+            ) : (
+              <EmptyState
+                message="День ещё не начат — так бывает. Главное действие уже на экране: начни с него"
+                actionText="Отметить"
+                onAction={() => addMark(TODAY, main.goal.id, main.stepIndex, 'done')}
+              />
+            )}
+            {firstDay ? <CompanionDialog>{FIRST_DAY_LINE}</CompanionDialog> : null}
+            <MainActionCard
+              title={main.step.title}
+              sphere={main.goal.sphere}
+              done={mainDone}
+              onMark={() => addMark(TODAY, main.goal.id, main.stepIndex, 'done')}
+              onUnmark={() => removeMark(TODAY, main.goal.id, main.stepIndex)}
+            />
+            <div className={pageStyles.stagger}>
+              {daySteps.slice(1).map(({ goal, step, stepIndex }) => {
+                const state = stepState(data, goal.id, stepIndex)
+                return (
+                  <ActionRow
+                    key={`${goal.id}-${stepIndex}`}
+                    title={step.title}
+                    sphere={goal.sphere}
+                    status={state.status}
+                    statusLabel={state.statusLabel}
+                    dropped={state.dropped}
+                    movedTimes={state.movedTimes}
+                    onMark={() => addMark(TODAY, goal.id, stepIndex, 'done')}
+                    onShorten={() => addMark(TODAY, goal.id, stepIndex, 'shortened')}
+                    onMove={() => addMark(TODAY, goal.id, stepIndex, 'moved')}
+                    onDrop={() => addMark(TODAY, goal.id, stepIndex, 'removed')}
+                  />
+                )
+              })}
+            </div>
+          </>
+        ) : (
+          <Notice>{REST_DAY_LINE}</Notice>
+        )}
+        {progressRows.length > 0 ? <WeekProgress rows={progressRows} /> : null}
+        {pendingGoals.length > 0 ? (
+          <div className={pageStyles.pendingCard}>
+            <span>{pendingGoalsLabel(pendingGoals.length)}</span>
+            <Button size="sm" variant="secondary" onClick={() => navigate('/meet')}>
+              Разобрать
+            </Button>
+          </div>
+        ) : null}
+        <div className={pageStyles.doorsRow}>
+          <button
+            type="button"
+            className={pageStyles.quietDoor}
+            onClick={() => navigate('/meet')}
+          >
+            Другой шаг
+          </button>
+          <span className={pageStyles.doorsDot} aria-hidden="true">·</span>
+          <button
+            type="button"
+            className={pageStyles.quietDoor}
+            onClick={() => navigate('/goals')}
+          >
+            Другая цель
+          </button>
+        </div>
+        <div className={pageStyles.actionsRow}>
+          <Button onClick={() => navigate('/review')}>Встретиться с собой</Button>
+          <Button variant="secondary" onClick={() => navigate('/week')}>
+            Посмотреть неделю
+          </Button>
+        </div>
+      </div>
+    </main>
+  )
+}

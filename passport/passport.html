@@ -1,0 +1,1988 @@
+<title>MY 12 WEEKS — Паспорт проекта</title>
+
+<style>
+:root {
+  --bg: #F3F4F6;
+  --surface: #E5E7EB;
+  --card: #FFFFFF;
+  --card-hover: #FAFAFA;
+  --border: #E5E7EB;
+  --border-hover: #D1D5DB;
+  --divider: #E8E8E8;
+  --cream: #FFF7F9;
+
+  --text: #1A1A1A;
+  --text-secondary: #4A4A4A;
+  --text-tertiary: #9CA3AF;
+
+  --accent: #E91E8C;
+  --accent-bg: #FCE7F3;
+  --accent-border: #F9A8D4;
+  --accent-soft: rgba(233, 30, 140, 0.08);
+
+  --green: #3D8C50;
+  --green-bg: #F0F7F1;
+  --green-border: #C5DEC9;
+
+  --blue: #5B7FA6;
+  --blue-bg: #F0F4F8;
+  --blue-border: #C5D3E0;
+
+  --purple: #7B5FA6;
+  --purple-bg: #F4F0F8;
+
+  --orange: #A67B4F;
+  --orange-bg: #F8F3EE;
+
+  --dark: #1A1A1A;
+
+  --heading: 'Manrope', -apple-system, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Inter', -apple-system, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --radius: 8px;
+  --radius-sm: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: light; }
+}
+:root[data-theme="dark"] { color-scheme: light; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--body); background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+/* ─── HEADER ─── */
+.passport-header {
+  padding: 32px 40px 0;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 100;
+  border-bottom: 1px solid var(--border);
+}
+
+.passport-header-inner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.project-name {
+  font-family: var(--heading);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.project-formula {
+  font-family: var(--body);
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.header-badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.badge-accent { border-color: var(--accent-border); }
+.badge-accent .dot { background: var(--accent); }
+.badge-green { border-color: var(--green-border); }
+.badge-green .dot { background: var(--green); }
+.badge-blue { border-color: var(--blue-border); }
+.badge-blue .dot { background: var(--blue); }
+
+.header-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.progress-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.progress-bar {
+  flex: 1;
+  max-width: 200px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+/* ─── TABS ─── */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 11px 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  user-select: none;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab:hover:not(.tab-locked) { color: var(--text); }
+
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab-num {
+  font-size: 10px;
+  font-weight: 700;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.tab.active .tab-num {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.tab-locked {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tab-locked .tab-num {
+  background: transparent;
+}
+
+/* ─── CONTENT ─── */
+.tab-content {
+  display: none;
+  padding: 40px 40px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* ─── SECTION LABELS ─── */
+.section-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-tertiary);
+  margin-bottom: 16px;
+}
+
+.section-label.accent { color: var(--accent); }
+.section-label.green { color: var(--green); }
+.section-label.blue { color: var(--blue); }
+
+/* ─── CARDS ─── */
+.info-card {
+  padding: 24px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  transition: border-color 0.15s;
+}
+
+.info-card:hover { border-color: var(--border-hover); }
+
+.info-card-header {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.info-card-title {
+  font-family: var(--heading);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin-bottom: 8px;
+}
+
+.info-card-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* Accent variants */
+.info-card.accent-left { border-left: 3px solid var(--accent); }
+.info-card.accent-left .info-card-header { color: var(--accent); }
+
+.info-card.green-left { border-left: 3px solid var(--green); }
+.info-card.green-left .info-card-header { color: var(--green); }
+
+.info-card.blue-left { border-left: 3px solid var(--blue); }
+.info-card.blue-left .info-card-header { color: var(--blue); }
+
+/* ─── FORMULA BLOCK ─── */
+.formula-block {
+  padding: 28px 32px;
+  border-radius: var(--radius);
+  background: var(--cream);
+  border: 1px solid var(--accent-border);
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.formula-text {
+  font-family: var(--heading);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.formula-text em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.formula-caption {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ─── SCALE VISUAL ─── */
+.scale-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.scale-card {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.scale-card.active {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+.scale-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+  line-height: 1;
+  filter: grayscale(0.3);
+}
+
+.scale-card.active .scale-icon { filter: none; }
+
+.scale-title {
+  font-family: var(--heading);
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.scale-card.active .scale-title { color: var(--accent); }
+
+.scale-examples {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+.scale-card.active .scale-examples { color: var(--text-secondary); }
+
+/* ─── STATS ROW ─── */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.stat-chip {
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 140px;
+}
+
+.stat-value {
+  font-family: var(--heading);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+/* ─── CONTEXT GRID ─── */
+.context-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 640px) {
+  .context-grid { grid-template-columns: 1fr; }
+  .scale-row { grid-template-columns: 1fr; }
+  .formula-breakdown { grid-template-columns: 1fr; }
+  .assumption-grid { grid-template-columns: 1fr; }
+  .stats-row { flex-direction: column; }
+  .tab-content { padding: 24px 20px; }
+  .passport-header { padding: 20px 20px 0; }
+  .project-name { font-size: 22px; }
+}
+
+/* ─── EVOLUTION TIMELINE ─── */
+.evolution {
+  position: relative;
+  padding-left: 28px;
+  margin-bottom: 32px;
+}
+
+.evolution::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--border), var(--accent-border), var(--accent));
+  border-radius: 1px;
+}
+
+.evo-step {
+  position: relative;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.evo-step::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 22px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+}
+
+.evo-step.final::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.evo-step.final {
+  border-color: var(--accent-border);
+  background: var(--cream);
+}
+
+.evo-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+}
+
+.evo-step.final .evo-label { color: var(--accent); }
+
+.evo-text {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.evo-step.final .evo-text {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.evo-note {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* ─── FORMULA BREAKDOWN ─── */
+.formula-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.formula-part {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border);
+}
+
+.formula-part.who { border-top-color: var(--accent); }
+.formula-part.what { border-top-color: var(--blue); }
+.formula-part.why { border-top-color: var(--green); }
+
+.formula-part-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.formula-part.who .formula-part-label { color: var(--accent); }
+.formula-part.what .formula-part-label { color: var(--blue); }
+.formula-part.why .formula-part-label { color: var(--green); }
+
+.formula-part-value {
+  font-family: var(--heading);
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.formula-part-detail {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+/* ─── COMPLEXITY TABLE ─── */
+.complexity-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+.complexity-table th {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-tertiary);
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--border);
+}
+
+.complexity-table td {
+  padding: 12px 14px;
+  border-bottom: 1px dotted var(--divider);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+
+.complexity-table tr.active-row td {
+  background: var(--accent-bg);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.complexity-table td:first-child {
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* ─── PAIN SCENARIO ─── */
+.pain-scenario {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.pain-scenario-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pain-scenario-who {
+  font-family: var(--heading);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pain-scenario-when {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.5px;
+}
+
+.pain-scenario-story {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.pain-scenario-now {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.pain-scenario-now strong { color: var(--text); }
+
+/* ─── INSIGHT CARD ─── */
+.insight-card {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--blue);
+  margin-bottom: 12px;
+}
+
+.insight-card-header {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+
+.insight-card-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+/* ─── ASSUMPTION GRID ─── */
+.assumption-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.assumption-item {
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.assumption-item.risk {
+  border-color: var(--accent-border);
+  border-left: 3px solid var(--accent);
+}
+
+.assumption-item.check {
+  border-color: var(--green-border);
+  border-left: 3px solid var(--green);
+}
+
+.assumption-item.question {
+  border-color: var(--blue-border);
+  border-left: 3px solid var(--blue);
+}
+
+.assumption-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.assumption-item.risk .assumption-label { color: var(--accent); }
+.assumption-item.check .assumption-label { color: var(--green); }
+.assumption-item.question .assumption-label { color: var(--blue); }
+
+.assumption-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.assumption-when {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+}
+
+/* ─── SECTION SPACER ─── */
+.section-spacer {
+  height: 1px;
+  background: var(--divider);
+  margin: 36px 0;
+}
+
+/* ─── NEXT STEP ─── */
+.next-step {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  border: 1px dashed var(--accent-border);
+  margin-top: 32px;
+}
+
+.next-step-header {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.next-step-text {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+/* ─── DARK BLOCK ─── */
+.dark-block {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--dark);
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.dark-block .dark-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.dark-block .dark-text {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(255,255,255,0.7);
+}
+
+/* ─── LOCKED CONTENT ─── */
+.locked-content {
+  display: none;
+  padding: 80px 40px;
+  text-align: center;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.locked-content.active { display: block; }
+
+.locked-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+.locked-title {
+  font-family: var(--heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+}
+
+.locked-desc {
+  font-size: 14px;
+  color: var(--text-tertiary);
+}
+</style>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- HEADER -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="passport-header">
+<div class="passport-header-inner">
+  <div class="header-top">
+    <div>
+      <div class="project-name">MY 12 WEEKS</div>
+      <div class="project-formula">Помогает перестать откладывать жизнь на потом и за 12 недель приблизиться к тому, кем хочешь стать</div>
+    </div>
+    <div class="header-progress">
+      <div class="progress-label">7 / 7</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div class="header-badges">
+    <div class="badge badge-accent"><span class="dot"></span>Для двоих</div>
+    <div class="badge badge-green"><span class="dot"></span>AI-сопровождение</div>
+    <div class="badge badge-blue"><span class="dot"></span>Неделя 1 пройдена</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('idea')">
+      <span class="tab-num">01</span>Идея
+    </div>
+    <div class="tab" onclick="switchTab('users')">
+      <span class="tab-num">02</span>Пользователи
+    </div>
+    <div class="tab" onclick="switchTab('paths')">
+      <span class="tab-num">03</span>Пути
+    </div>
+    <div class="tab" onclick="switchTab('screens')">
+      <span class="tab-num">04</span>Экраны
+    </div>
+    <div class="tab" onclick="switchTab('data')">
+      <span class="tab-num">05</span>Данные
+    </div>
+    <div class="tab" onclick="switchTab('content')">
+      <span class="tab-num">06</span>Контент
+    </div>
+    <div class="tab" onclick="switchTab('announce')">
+      <span class="tab-num">07</span>Анонс
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 01: ИДЕЯ -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="tab-content active" id="tab-idea">
+
+  <!-- ═══ 1. ЭВОЛЮЦИЯ ИДЕИ ═══ -->
+  <div class="section-label">Как появилась идея</div>
+
+  <div class="evolution">
+    <div class="evo-step">
+      <div class="evo-label">Сырая идея</div>
+      <div class="evo-text">«Приложение по книге Брайана Морена „12 недель в году“»</div>
+      <div class="evo-note">Старт от метода: год делится на 12-недельные отрезки, одна цель на отрезок, план по неделям, процент выполнения. У метода есть книга, аудитория и проверенная механика</div>
+    </div>
+    <div class="evo-step">
+      <div class="evo-label">Claude раскрыл скрытое</div>
+      <div class="evo-text">Аудитория книги — предприниматели. А пользоваться будут обычные люди, застрявшие в прокрастинации: бумажные трекеры, сохранённые посты, планы в голове. Все существующие приложения рассчитаны на мотивированного человека — и именно на пропуске человек их бросает. Так появился главный механизм: «Возвращение в ритм».</div>
+      <div class="evo-note">Ключевой поворот: не «ещё один трекер», а продукт, который встречает человека после срыва</div>
+    </div>
+    <div class="evo-step">
+      <div class="evo-label">Философия и концепция</div>
+      <div class="evo-text">Не предпринимателям и не продуктивистам, а любому человеку, который хочет большего, но откладывает. Эмоциональная составляющая, умное сопровождение, очень простая механика. Сопровождает встроенный AI-компаньон — не голос Аиды, а ИИ-модель с заданным характером. Концепция MY 12 WEEKS: 6 направлений жизни, AI-интервью и персональная программа, экран «Моя жизнь сегодня», воскресная встреча с собой, «Мой путь» с итоговым отчётом.</div>
+      <div class="evo-note">Готовая концепция студентки; разговор свернул её в первый этаж из 7 шагов и уточнил масштаб</div>
+    </div>
+    <div class="evo-step final">
+      <div class="evo-label">Итоговая формулировка</div>
+      <div class="evo-text">Мой продукт помогает человеку, который откладывает жизнь на потом, за 12 недель приблизиться к тому, кем хочет стать: до трёх целей, шаги на каждый день и поддержка, которая возвращает в ритм без упрёка</div>
+    </div>
+  </div>
+
+  <!-- ═══ 2. РАСПАКОВКА ФОРМУЛЫ ═══ -->
+  <div class="section-label accent">Формула — в деталях</div>
+
+  <div class="formula-block">
+    <div class="formula-text">Помогает <em>обычному человеку</em> перестать <em>откладывать жизнь на потом</em> и за <em>12 недель приблизиться к тому, кем хочет стать</em></div>
+    <div class="formula-caption">Формула проекта — урок 01</div>
+  </div>
+
+  <div class="formula-breakdown">
+    <div class="formula-part who">
+      <div class="formula-part-label">Кому</div>
+      <div class="formula-part-value">Обычный человек, не продуктивист</div>
+      <div class="formula-part-detail">Не абстрактные «пользователи», а весь рынок людей, застрявших в прокрастинации, — не только подписчики блога. Блог Аиды только начат, аудитория будет расти параллельно продукту. Портрет-гипотеза: женщина около 35 лет — «хочу похудеть на 8 кг, начать заниматься спортом и перестать откладывать всё на завтра». Работа, дом, семья — и чувство, что жизнь проходит мимо.</div>
+    </div>
+    <div class="formula-part what">
+      <div class="formula-part-label">Что именно</div>
+      <div class="formula-part-value">12-недельный цикл изменений</div>
+      <div class="formula-part-detail">До трёх целей → каждая — своими словами в коротком AI-интервью, рядом ярлык сферы → маленькая программа на каждую цель → дела дня с отметками → воскресная встреча с собой → возвращение в ритм после пропуска → итоговый отчёт «Мои 12 недель». Один цикл — до трёх изменений, не всё сразу.</div>
+    </div>
+    <div class="formula-part why">
+      <div class="formula-part-label">Почему лучше</div>
+      <div class="formula-part-value">Встречает после срыва</div>
+      <div class="formula-part-detail">Бумажный трекер умирает на первом пропуске — некому сказать «вернись, неделя ещё жива». Приложения для мотивированных стыдят за процент. Здесь: голос подруги вместо коуча, план подрезается под оставшиеся дни, прогресс не обнуляется.</div>
+    </div>
+  </div>
+
+  <div class="section-spacer"></div>
+
+  <!-- ═══ 3. МАСШТАБ С АРИФМЕТИКОЙ ═══ -->
+  <div class="section-label">Масштаб и что из него следует</div>
+
+  <div class="scale-row">
+    <div class="scale-card">
+      <div class="scale-icon">1</div>
+      <div class="scale-title">Для себя</div>
+      <div class="scale-examples">1 роль, ~3 сценария, ~2 экрана</div>
+    </div>
+    <div class="scale-card active">
+      <div class="scale-icon">2</div>
+      <div class="scale-title">Для двоих</div>
+      <div class="scale-examples">2 роли, ~9 сценариев, ~7 экранов</div>
+    </div>
+    <div class="scale-card">
+      <div class="scale-icon">3</div>
+      <div class="scale-title">Для троих</div>
+      <div class="scale-examples">3+ ролей, 22+ сценариев, 15+ экранов</div>
+    </div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">Почему именно «для двоих»</div>
+    <div class="info-card-text">Пользователь проходит свой цикл. Вторая сторона — встроенный AI-компаньон: встречает после срыва, ведёт воскресную встречу, подгоняет план. Аида — автор этого голоса: задаёт характер, тон и границы, собирает каркасы-примеры по шести сферам. Дальше амбиции растут быстро: «пары по отчётности» — уже «для троих», 22+ сценария и 15+ экранов. Второй этаж, когда первый стоит.</div>
+  </div>
+
+  <table class="complexity-table">
+    <thead>
+      <tr>
+        <th>Продукт</th>
+        <th>Роли</th>
+        <th>Сценарии</th>
+        <th>Экраны</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Калькулятор</td>
+        <td>1</td>
+        <td>1</td>
+        <td>1</td>
+      </tr>
+      <tr>
+        <td>Будильник</td>
+        <td>1</td>
+        <td>3</td>
+        <td>2</td>
+      </tr>
+      <tr>
+        <td>Личный трекер привычек</td>
+        <td>1</td>
+        <td>6</td>
+        <td>4</td>
+      </tr>
+      <tr class="active-row">
+        <td>MY 12 WEEKS</td>
+        <td>2</td>
+        <td>~9</td>
+        <td>~7</td>
+      </tr>
+      <tr>
+        <td>Авито</td>
+        <td>3</td>
+        <td>22+</td>
+        <td>15+</td>
+      </tr>
+      <tr>
+        <td>Яндекс Такси</td>
+        <td>4+</td>
+        <td>40+</td>
+        <td>30+</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-spacer"></div>
+
+  <!-- ═══ 4. ЖИЗНЬ БЕЗ ПРОДУКТА ═══ -->
+  <div class="section-label">Жизнь без продукта — конкретные ситуации</div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">Лена, 35 лет</div>
+      <div class="pain-scenario-when">Январь, вечер, кухня</div>
+    </div>
+    <div class="pain-scenario-story">Первого января купила ежедневник с трекером привычек: вода, зарядка, шаги. Отметила девять дней. Заболел ребёнок — и ежедневник лёг в ящик. Никто не спросил, куда она пропала. Через месяц вывод: «не моё, у меня нет силы воли». Хотя сила воли ни при чём — не было никого, кто вернёт.</div>
+    <div class="pain-scenario-now"><strong>Сейчас:</strong> бумажный ежедневник в ящике. Новая попытка — каждый январь и каждый понедельник.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">Марина, 29 лет</div>
+      <div class="pain-scenario-when">Воскресенье, 23:00, телефон в руках</div>
+    </div>
+    <div class="pain-scenario-story">Читает блоги про привычки и малые шаги. Сохранила сорок постов «начни с малого», скачала бесплатный PDF-трекер «12 недель». Заполнила первую страницу красиво. На второй неделе сорвала день — и в трекере стало «грязно»: пустые клетки, непонятно, что делать дальше. PDF не ответит. Скачивает следующий.</div>
+    <div class="pain-scenario-now"><strong>Сейчас:</strong> коллекция сохранённых постов и PDF. Вдохновение копится, движение не начинается.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">Оля, 41 год</div>
+      <div class="pain-scenario-when">Вечер воскресенья, планы на неделю</div>
+    </div>
+    <div class="pain-scenario-story">Планы живут в голове: «с понедельника — зарядка, вода, английский». Понедельник выдержан. Во вторник поздно легла, в среду день сорвался, и план забыт: в голове он не виден, спросить некого. Иногда вечером рефлексирует: «опять неделю прожила впустую». Чувство вины вместо плана.</div>
+    <div class="pain-scenario-now"><strong>Сейчас:</strong> понедельничные обещания в голове. Рефлексия без инструмента, итоги недели не сводятся.</div>
+  </div>
+
+  <div class="evo-note">Имена собирательные — портреты-гипотезы из разговора, проверим на уроке 02.</div>
+
+  <div class="section-spacer"></div>
+
+  <!-- ═══ 5. ЧТО CLAUDE ОБНАРУЖИЛ ═══ -->
+  <div class="section-label blue">Что стало понятно в процессе разговора</div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">Скрытая роль: AI-компаньон</div>
+    <div class="insight-card-text">Наставник из книги стал встроенным AI-компаньоном. Это не голос Аиды: Аида задаёт характер, манеру и границы, а дальше ИИ-модель говорит сама. Аиде не нужно отвечать каждой подписчице лично — значит, людей в продукте может быть сколько угодно.</div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">Конкурент — не приложение, а срыв</div>
+    <div class="insight-card-text">Трекеры конкурируют между собой функциями. Настоящий враг общий — момент «пропустила три дня и бросила». Продукт, который владеет этим моментом, возвращает аудиторию всех трекеров сразу: Лена, Марина и Оля бросили не метод, а отсутствие ответа на срыв.</div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">Два продукта в одном</div>
+    <div class="insight-card-text">Для аудитории — трекер изменений. Для Аиды — вершина лестницы: бесплатный PDF «12 недель» → платный Дневник → приложение. Блог и аудитория только начаты, поэтому лестница строится параллельно продукту: к моменту анонса будет и что показать, и кому. Продукт не зависит от блога — аудитория приходит и другими путями.</div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">Механика удержания — уже проверена книгой</div>
+    <div class="insight-card-text">Воскресная встреча с собой — это встреча отчётности из книги Морена, только партнёр — приложение, а не команда. Пять вопросов, из ответов собирается план новой недели. Механика не выдумана — перенесена с формата для компаний на формат для одного человека.</div>
+  </div>
+
+  <div class="section-spacer"></div>
+
+  <!-- ═══ 6. КАРТА ДОПУЩЕНИЙ ═══ -->
+  <div class="section-label">Допущения и риски — что проверили</div>
+
+  <div class="assumption-grid">
+    <div class="assumption-item check">
+      <div class="assumption-label">Главный риск — закрыт</div>
+      <div class="assumption-text">AI-генерация программы «с нуля» — самая тяжёлая деталь конструкции. Итог: так и не случилось. 6 каркасов зашиты заранее, AI только подгоняет готовый каркас под ответы интервью из трёх вопросов — убрать, уменьшить, сдвинуть.</div>
+      <div class="assumption-when">Закрыт на уроках 03–04 (пути, экраны)</div>
+    </div>
+    <div class="assumption-item check">
+      <div class="assumption-label">Риск объёма — закрыт</div>
+      <div class="assumption-text">7 экранов и ~9 сценариев — впритык для курса. Итог: 69 шагов легли ровно в 8 экранов MVP; «Мой путь» и статистика сверх минимума ушли на второй этаж, как и планировалось.</div>
+      <div class="assumption-when">Закрыт на уроке 04 (экраны)</div>
+    </div>
+    <div class="assumption-item check">
+      <div class="assumption-label">Проверка урока 02 — закрыта</div>
+      <div class="assumption-text">Портреты Лены, Марины и Оли — три разных человека или одна женщина в трёх состояниях? Итог: одна женщина — слились в персону Настя, 34.</div>
+      <div class="assumption-when">Закрыта на уроке 02 (пользователи)</div>
+    </div>
+    <div class="assumption-item check">
+      <div class="assumption-label">Проверка урока 03 — закрыта</div>
+      <div class="assumption-text">Когда срабатывает «Возвращение в ритм»? Итог: после одного дня пропуска — единый экран с двумя глубинами; долгий перерыв (2+ недели) — три пути: продолжить / новый цикл / пауза.</div>
+      <div class="assumption-when">Закрыта на уроках 03–04 (пути, экраны)</div>
+    </div>
+    <div class="assumption-item question">
+      <div class="assumption-label">Открытый вопрос</div>
+      <div class="assumption-text">Имена: MY 12 WEEKS латиницей или «Мои 12 недель» по-русски? Аудитория русскоязычная, итоговый отчёт в концепции уже по-русски. Имя AI-помощника пока не выбрано — вопрос оставлен на потом.</div>
+      <div class="assumption-when">Влияет на урок 06 (контент)</div>
+    </div>
+    <div class="assumption-item question">
+      <div class="assumption-label">Открытый вопрос</div>
+      <div class="assumption-text">Кто платит и за что: бесплатный первый цикл, платный «Дневник», подписка? Приложение — вершина лесенки, но её ступени пока не сцеплены.<br><br>Кандидат Аиды (04.12, черновик — можно изменить): трекер бесплатный целиком — всё сердце (шаги, Возвращение, Встреча, Итог); за доплату — удобства: полный «Мой путь», история циклов, «пары по отчётности», тонкие настройки напоминаний.</div>
+      <div class="assumption-when">Влияет на урок 07 (анонс)</div>
+    </div>
+  </div>
+
+  <!-- ═══ 7. ПРЕДВАРИТЕЛЬНАЯ ОЦЕНКА ═══ -->
+  <div class="section-label green">Предварительная оценка сложности</div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--accent);">2</div>
+      <div class="stat-label">роли<br>(пользователь + AI-компаньон)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--blue);">~9</div>
+      <div class="stat-label">сценариев<br>(уточним на уроке 03)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--green);">~7</div>
+      <div class="stat-label">экранов<br>(уточним на уроке 04)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value">3</div>
+      <div class="stat-label">частоты<br>(день / неделя / цикл)</div>
+    </div>
+  </div>
+
+  <div class="dark-block">
+    <div class="dark-label">Что уже ясно для второй недели</div>
+    <div class="dark-text">
+      Сердце продукта — «Возвращение в ритм», а не галочки<br>
+      Голос — AI-компаньон: подруга на кухне, не коуч; абзац, а не «так держать»<br>
+      Одна цель за цикл, шесть направлений на выбор<br>
+      Обещание честное: «приблизиться», а не «стать»
+    </div>
+  </div>
+
+  <div class="next-step">
+    <div class="next-step-header">Следующий шаг — урок 02: Пользователи</div>
+    <div class="next-step-text">Идея сформулирована, масштаб выбран, гипотезы записаны. Теперь разберёмся, кто именно будет жить в продукте: Лена, Марина и Оля — портреты-гипотезы, их надо проверить и наполнить деталями. У продукта больше пользователей, чем кажется.</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- LOCKED TABS (02-07) -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="tab-content" id="tab-users">
+
+  <div class="section-label">Карта ролей</div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--accent);">4</div>
+      <div class="stat-label">роли найдено<br>(думали — 2)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--blue);">2</div>
+      <div class="stat-label">основные<br>(Настя + Компаньон)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--green);">2</div>
+      <div class="stat-label">невидимые<br>(муж + автор)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value">3 → 1</div>
+      <div class="stat-label">портрета урока 1<br>слились в Настю</div>
+    </div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">БЫЛО → СТАЛО</div>
+    <div class="info-card-title">Думали про двоих — нашли четверых</div>
+    <div class="info-card-text">Пользователь и Компаньон были в плане с урока 1. Прибавились двое, кого не видно в интерфейсе: муж Насти — в приложение не заходит, но решает, выживет ли попытка; и Аида — автор характера Компаньона, без которого он выродится в безликую нейросеть. Подруга не пропала: она переезжает на второй этаж, к «парам по отчётности». Мама остаётся фоном мотивации: «доказать, что могу».</div>
+  </div>
+
+  <div class="section-label">Персоны</div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">Настя, 34 — основная</div>
+      <div class="pain-scenario-when">вечер воскресенья, кухня</div>
+    </div>
+    <div class="pain-scenario-story">Работает в найме, хочет большего — но откладывает. «С понедельника начну»: трекер на холодильнике, сохранённые посты, планы в голове. На четвёртый день — дырки, смотреть стыдно, попытка в ящик. Три портрета-гипотезы из урока 1 — Лена с ежедневником, Марина с PDF, Оля с планами в голове — слились в неё: это одна женщина в разные попытки. С продуктом: пропуск не конец — план подрезается под оставшиеся дни, никто не ругает, через 12 недель — итог на одной странице.</div>
+    <div class="pain-scenario-now"><strong>Три признака:</strong> ✓ Настя с трекером на холодильнике, не «аудитория» · ✓ вечер воскресенья, третья попытка за год · ✓ трекер после пропуска бросается — приложение возвращает</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">Компаньон — основная, второй из «двоих»</div>
+      <div class="pain-scenario-when">вторник, 22:40, день после пропуска</div>
+    </div>
+    <div class="pain-scenario-story">Встроенный AI-компаньон, имя выберем позже. Характер, тон и границы задала Аида: не строгий контролёр и не очередной трекер задач. Ключевой момент: вторник, 22:40 — Настя зашла на день после пропуска и ждёт взбучки. Он вместо упрёка подрезает план под оставшиеся дни и замечает маленькие шаги. Без него Насте не отвечает никто — только внутренний критик.</div>
+    <div class="pain-scenario-now"><strong>Правило:</strong> не ругаем за пропуски, не стыдим, не обесцениваем маленькие шаги — помогаем вернуться к движению.<br><strong>Три признака:</strong> ✓ характер задан, не «ИИ-функция» · ✓ день после пропуска, 22:40 · ✓ возвращает в движение, а не шлёт упрёки</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">Муж Насти — невидимая</div>
+      <div class="pain-scenario-when">неудачный вечер / финал 12 недель</div>
+    </div>
+    <div class="pain-scenario-story">Живёт с трекером на холодильнике, а не видит его по праздникам — максимум влияния в обе стороны. Неудачный вечер: «Опять? Это уже третья за год» — одной фразы хватает, чтобы попытка умерла. Финал 12 недель: именно ему Настя показывает страницу итога, и его «я вижу, что ты меняешься» дороже любого уведомления. В приложение не заходит; приложение не должно отбирать у него время Насти.</div>
+    <div class="pain-scenario-now"><strong>Три признака:</strong> ✓ муж, с холодильника которого сорвана третья распечатка · ✓ «опять?» вечером, итог в финале · ✓ продукт меняет жизнь, не теряя близких</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">Аида — автор, невидимая</div>
+      <div class="pain-scenario-when">раз в неделю, разбор застреваний</div>
+    </div>
+    <div class="pain-scenario-story">Задаёт, каким будет Компаньон: характер, ценности, границы — и почему он не превращается в источник давления. Раз в неделю смотрит, на каком шаге застревают люди, и правит правила. Сейчас характер и каркасы программ живут в промптах и заметках; цель — правила в одном месте и обратная связь по застреваниям.</div>
+    <div class="pain-scenario-now"><strong>Три признака:</strong> ✓ Аида, автор философии Компаньона · ✓ еженедельный разбор · ✓ без автора Компаньон — безликая нейросеть</div>
+  </div>
+
+  <div class="section-label">Невидимые находки</div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">НАХОДКА 1</div>
+    <div class="insight-card-text">Муж — как «тот, кто спит рядом с будильником» из урока: не пользователь, но решает, выживет ли попытка. Дизайн обязан считаться с ним: без стыда за пропуски, без времени, отобранного у семьи.</div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">НАХОДКА 2</div>
+    <div class="insight-card-text">Аида-автор — как модератор на Авито: не общается с каждым, но задаёт тон всех разговоров. Еженедельная правка правил — встроенная роль, а не разовая настройка.</div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">НАХОДКА 3 — АНТИЦЕЛЬ</div>
+    <div class="insight-card-text">Само приложение не должно стать источником вины и выгорания — иначе сбудется риск из анализа аудитории. Правило Компаньона «не ругать, а возвращать» — защита именно от этого.</div>
+  </div>
+
+  <div class="info-card green-left">
+    <div class="info-card-header">СВЯЗИ МЕЖДУ РОЛЯМИ</div>
+    <div class="info-card-title">Действие одного → ситуация для другого</div>
+    <div class="info-card-text">Настя пропускает день → Компаньон подрезает план → Настя возвращается без стыда.<br>Настя идёт 12 недель → муж видит перемены → в финале ему показывают страницу итога.<br>Настя меняет здоровье и ритм → близкие подтягиваются за ней.<br>Аида правит правила → Компаньон звучит иначе → Настя получает поддержку, а не давление.<br>План Насти не съедает время семьи — Компаньон учитывает это при подрезке.</div>
+  </div>
+
+  <div class="next-step">
+    <div class="next-step-header">Следующий шаг — урок 03: Пути</div>
+    <div class="next-step-text">У каждого из четверых есть ситуация и ожидание. Дальше — конкретный путь: откуда приходит, что делает, где застревает. Персоны превратятся в сценарии.</div>
+  </div>
+
+</div>
+
+<div class="tab-content" id="tab-paths">
+
+  <div class="section-label">Сценарии: сводка</div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--accent);">11</div>
+      <div class="stat-label">карточек<br>(Настя ×8 + 3 роли)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--blue);">70</div>
+      <div class="stat-label">шагов<br>(каждый — будущий экран)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--green);">40</div>
+      <div class="stat-label">точек трения<br>(+3 системные)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value">5</div>
+      <div class="stat-label">критических<br>моментов</div>
+    </div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ПРИНЦИПЫ УРОКА 3</div>
+    <div class="info-card-title">Жизнь подстраивается — не наоборот</div>
+    <div class="info-card-text">Приложение подстраивается под жизнь Насти, а не жизнь под приложение. Выполнение плана ≠ движение к цели: 60% задач, но спорт, сон и решения — это не провал, это движение; механику измерения делаем на уроке 5. Фундаментальный принцип: «Мы не строим приложение, в котором человек никогда не сбивается с ритма. Мы строим приложение, в котором человеку легко вернуться» — экран возвращения не функция Компаньона, а принцип всего продукта. Пропуск не обнуляет прогресс, изменение плана — не поражение, пауза — не провал, контроль остаётся у человека.</div>
+  </div>
+
+  <div class="section-label">Основные пути Насти</div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">01 · Первый запуск — критично</div>
+      <div class="pain-scenario-when">воскресенье ~21:00, третья попытка за год</div>
+    </div>
+    <div class="pain-scenario-story">Скачала по Reels из блога Аиды → открыла: честное обещание «приблизиться за 12 недель», не «измени жизнь» → назвала до трёх целей — из любых сфер, у каждой ярлык → ответила Компаньону: каждая цель собирается в диалоге, рядом — видение «зачем» → получила маленькие программы — по одной на цель → подогнала под свою жизнь → увидела план первой недели → закрыла: план в телефоне, не в голове.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> «с чего начать» → один следующий шаг, не меню · «хочу всё сразу» → до трёх целей, подсказка «почему три» · «не знаю, что писать» → цель собирается из её ответов · «план сложный» → маленькие действия и подгонка. <strong>Критическая точка: первые 10 минут решают, останется ли Настя.</strong></div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">02 · Будний вечер — критично</div>
+      <div class="pain-scenario-when">будни ~21:30, устала, ~2 минуты</div>
+    </div>
+    <div class="pain-scenario-story">Открыла → «Моя жизнь сегодня»: сначала прогресс, не список невыполненного → одно главное действие дня → отметила сделанное → для несделанного выбрала: уменьшить, перенести или отказаться → Компаньон адаптировал план → увидела прогресс недели. Весь сеанс — 2 минуты.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> первый день пустой → одно конкретное действие · снежный ком переносов → перенос не размножает задачи, при повторе — убрать или уменьшить · «топчусь на месте» → динамика от исходной точки · устала от приложения → сократить взаимодействие, молчаливый режим · пятница «отложу всё» → гибкий режим без вины.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">03 · День после пропуска — критично, сердце продукта</div>
+      <div class="pain-scenario-when">вторник 22:40, весь день избегала приложения</div>
+    </div>
+    <div class="pain-scenario-story">Открыла → спокойный экран возвращения: прогресс сохранён, план адаптирован под оставшееся время, нет красных крестов и потери серий, один небольшой шаг на сегодня — любой из целей → «Мы не обязаны наверстывать всё пропущенное. Давай просто посмотрим, что сейчас реально сделать» (вариант: «Хорошо, что ты вернулась. Ничего наверстывать не нужно. Давай начнём с того, что сейчас тебе по силам») → рассказала, что помешало — если хочет → вернулась в ритм.</div>
+    <div class="pain-scenario-now"><strong>Самая опасная точка продукта:</strong> пропустила день → два дня не открывает, чтобы не видеть невыполненное → неловко возвращаться → ушла. Эскалация — не задача, а страх объясняться. → <strong>Решение:</strong> экран возвращения: прогресс, адаптированный план, никаких крестов, один шаг. <strong>Правило:</strong> Компаньон не решает за Настю, что она чувствует — может, она просто была занята.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">04 · Воскресенье: «Встреча с собой» — критично, фирменный ритуал</div>
+      <div class="pain-scenario-when">воскресенье вечером: 5 минут — или 1 минута, или пропустить</div>
+    </div>
+    <div class="pain-scenario-story">Открыла встречу → итоги недели без оценки — по целям по очереди → один вопрос «что получилось» → разобрали, что мешало → проверила цели: все ещё мои? одну можно заменить — цикл продолжится → 1–2 изменения стратегии от Компаньона — по одной цели за раз → выбрала одно или оставила как есть → вместе собрали простой план недели → подтвердила его.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> «ещё одна обязанность» → разговор, не форма; быстрый режим за минуту; пропустить без вины · «сессия — как домашка» → один вопрос → разбор → выбор · середина цикла «ничего не изменилось» → «Мой путь»: динамика от исходной точки, движение к цели, не только отметки.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">05 · День 85 — петля, не обрыв</div>
+      <div class="pain-scenario-when">цикл завершён, празднование закончилось, энергия ушла</div>
+    </div>
+    <div class="pain-scenario-story">Сообщение о завершении → короткая финальная рефлексия → сравнила исходную точку с текущей → достижения, изменения и незавершённые цели — честно → создала личную страницу итогов → поделилась с мужем по желанию → три варианта: новый цикл (к выбору новых целей), пауза (история сохранена, дверь открыта), завершение (доступ к итогам без давления).</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> страх «не достигла цели» → итог оценивает изменения и опыт, не только цель · спад после финиша → следующий цикл предлагается сразу, пауза легальна. <strong>Принцип:</strong> приложение не объявляет «ты трансформировалась» — оценку даёт сама Настя.</div>
+  </div>
+
+  <div class="section-label">Дополнительные карточки Насти</div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">06 · Пустое состояние</div>
+      <div class="pain-scenario-when">открыла — цикла нет и данных нет</div>
+    </div>
+    <div class="pain-scenario-story">Увидела один следующий шаг «выбрать цели» — не меню → начала или отложила: «начать позже» без вины → вернулась и продолжила с того же места → создала цикл — приложение «ожило».</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> «здесь ничего нет» — пустое выглядит сломанным → пустое = рабочий следующий шаг; «начать позже» — легальная кнопка.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">07 · Долгий перерыв — критично</div>
+      <div class="pain-scenario-when">возврат через 2–3 недели, стыд накопился</div>
+    </div>
+    <div class="pain-scenario-story">«С возвращением» — без подсчёта пропущенных дней → три честных пути: продолжить (план подрезан по всем целям), начать новый, пауза → план пересчитан под сегодня → маленький шаг сегодня же → закрыла без стыда за перерыв.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> «всё потеряно, начинать страшно» → перерыв ≠ обнуление. Возврат после одного пропуска и после трёх недель — разные психологические ситуации, поэтому это отдельная карточка, а не продолжение карточки 03.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">08 · Технический сбой</div>
+      <div class="pain-scenario-when">потеря данных, ошибка AI, нет интернета</div>
+    </div>
+    <div class="pain-scenario-story">Столкнулась со сбоем → спокойное сообщение: что случилось и что сохранено → прогресс восстановлен, отметки на месте → продолжила офлайн, синхронизация потом → вернулась в обычный ритм, доверие цело.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> галочки пропали → автосохранение каждой отметки · «неизвестная ошибка» → человеческий язык: что случилось, что спасено, что делать · нет сети в дороге → офлайн-отметки · Компаньон завис → честное «не понял, повтори», не выдумка.</div>
+  </div>
+
+  <div class="section-label">Три остальные роли</div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">09 · Компаньон — второй из «двоих»</div>
+      <div class="pain-scenario-when">каждый сеанс; ключевой — вторник 22:40</div>
+    </div>
+    <div class="pain-scenario-story">Встретил коротким приветствием по ситуации → выслушал — её слова материал плана, не анкета → предложил конкретное: подрезку, короткую версию действия, изменения недели → запомнил договорённости → проводил коротко, сеанс 2 минуты.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> много вопросов → короткое знакомство: два общих + по одному на цель, не анкета · нотации → правило Компаньона · банальные фразы → опора на её ситуацию · приписывает вину → не решает за Настю, что она чувствует. <strong>Голос:</strong> без пола и родовых форм, на «ты», спокойный и уважительный, без сюсюканья и восторга, не изображает человека. <strong>Граница:</strong> не начальник, перед которым отчитываются; не отнимает время семьи. Имя — после доверия, до теста не выбираем.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">10 · Муж — скептик, который станет свидетелем</div>
+      <div class="pain-scenario-when">«опять?» в неудачный вечер → страница итога в финале</div>
+    </div>
+    <div class="pain-scenario-story">Заметил новую попытку через плечо Насти → сказал «опять?» — фраза, способная убить попытку → наблюдал 12 недель: перемены в доме, которых нет в трекере → увидел страницу итога по выбору Насти → сказал «я вижу, что ты меняешься» — стал свидетелем.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> скепсис перед стартом → Настя сама решает, делиться ли планом · «это не работает» → опора внутри, не спорить · финал → страница итога говорит сама. <strong>Жёстко:</strong> не видит ничего без разрешения Насти; время семьи не отбирается.</div>
+  </div>
+
+  <div class="pain-scenario">
+    <div class="pain-scenario-header">
+      <div class="pain-scenario-who">11 · Аида — автор Компаньона</div>
+      <div class="pain-scenario-when">раз в неделю, разбор застреваний</div>
+    </div>
+    <div class="pain-scenario-story">Открыла панель правил → посмотрела, где застревают: шаги с обрывами, тихие места → сопоставила с правилами → поправила правило, тон, формулировку — Компаньон звучит иначе для всех → закрыла до следующей недели.</div>
+    <div class="pain-scenario-now"><strong>Трение:</strong> «видно, что бросают, но не понятно почему» → данные на уроке 5 · метрики показывают только % выполнения → динамика изменений, не только дисциплина · один случай → правило: закономерность из двух-трёх, не одна жалоба. <strong>Метрика Return Rate:</strong> доля вернувшихся к содержательному действию после пропуска — 1–3 / 4–7 / 8–21 дней и первое действие в течение суток (замер — урок 5).</div>
+  </div>
+
+  <div class="info-card green-left">
+    <div class="info-card-header">ПЕРЕСЕЧЕНИЯ ПУТЕЙ</div>
+    <div class="info-card-title">Действие одного → экран другого</div>
+    <div class="info-card-text">Пропуск Насти → подрезка Компаньона в тот же момент, тот же экран.<br>Страница итога (день 85) → муж видит её по выбору Насти.<br>Обрывы Насти → материал еженедельного разбора Аиды.<br>Правка правил Аиды → тон Компаньона для всех.<br>День 85 → петля к карточке 01: новый цикл начинается с выбора новых целей.<br>Замена цели на Встрече → новая цель с чистого листа, отметки остальных сохраняются.<br>Ошибка AI → честное «не понял» вместо выдумки.<br>Время семьи → Компаньон подрезает план с учётом дома.</div>
+  </div>
+
+  <div class="next-step">
+    <div class="next-step-header">Следующий шаг — урок 04: Экраны</div>
+    <div class="next-step-text">11 карточек и 69 шагов уложатся в ~7 экранов: каждый шаг — потенциальный экран, каждая точка трения — экран-решение. Разложим шаги по пяти типам — список, карточка, форма, статус, сводка — и увидим, с какого экрана начинается продукт.</div>
+  </div>
+
+</div>
+
+<div class="tab-content" id="tab-screens">
+
+  <div class="section-label">Экраны: сводка</div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--accent);">8</div>
+      <div class="stat-label">экранов MVP<br>(без них не работает)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--blue);">4</div>
+      <div class="stat-label">экрана v2<br>(после запуска)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--green);">4</div>
+      <div class="stat-label">типа<br>(карточка · список · форма · сводка)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value">5</div>
+      <div class="stat-label">повторяющихся<br>компонентов</div>
+    </div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">КАРТА ЭКРАНОВ</div>
+    <div class="info-card-title">70 шагов легли в 8 экранов — тупиков нет</div>
+    <div class="info-card-text">Первый запуск: Начало → Цели и сферы → Знакомство с Компаньоном → План недели → Моя жизнь сегодня<br>Каждый день: Моя жизнь сегодня ⇄ План недели<br>Возврат: Возвращение → Моя жизнь сегодня / План недели<br>Воскресенье: Моя жизнь сегодня → Встреча с собой (замена цели — здесь) → План недели<br>День 85: Итог 12 недель → Цели и сферы — новый цикл, петля<br>Компаньон — голос на 5 экранах, своих экранов не имеет. Муж видит «Итог 12 недель» по выбору Насти. Аида — панель правил в v2</div>
+  </div>
+
+  <div class="section-label accent">MVP-экраны — без них продукт не работает</div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 1 · КАРТОЧКА</div>
+    <div class="info-card-title">Начало</div>
+    <div class="info-card-text">Для Насти. Видит: честное обещание «приблизиться за 12 недель» — без «измени свою жизнь»; один следующий шаг — «выбрать цели»; кнопку «начать позже». Может: начать или отложить без вины. Откуда: первый запуск, открытие без цикла. Куда: → Цели и сферы.<br>Решает трение: «не понимает, с чего начать → бросает в первые минуты» (критично); пустое приложение не выглядит сломанным.</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 2 · СПИСОК</div>
+    <div class="info-card-title">Цели и сферы</div>
+    <div class="info-card-text">Для Насти. Видит: «Что хочешь изменить? До трёх целей» — 6 сфер с примерами целей; свои слова; ярлык сферы у каждой цели; подсказку «почему три»; двойную цель Компаньон мягко разбивает на две. Может: назвать до трёх целей. Откуда: Начало; Итог 12 недель — петля нового цикла. Куда: → Знакомство с Компаньоном.<br>Решает трение: «хочет изменить сразу всё → паралич выбора».</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 3 · ФОРМА</div>
+    <div class="info-card-title">Знакомство с Компаньоном</div>
+    <div class="info-card-text">Настя + Компаньон (ведёт диалог). Видит: вопросы по одному — 2 общих на цикл, по одному на каждую цель и видение «зачем» (можно пропустить) — не анкета; цели, собранные из её ответов её словами; маленькие программы — по одной на цель, 1–3 действия недели; подгонку — убрать, уменьшить, сдвинуть; прикидку «15–30 минут в день на все цели». Может: отвечать своими словами, править программы, подтвердить. Откуда: Цели и сферы. Куда: → План первой недели.<br>Решает трение: «не могу сформулировать цель»; «план слишком сложный»; «слишком много вопросов — онбординг бросают».</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 4 · СВОДКА</div>
+    <div class="info-card-title">Моя жизнь сегодня</div>
+    <div class="info-card-text">Настя + реплика Компаньона. Главный экран. Видит: сначала сделанное — прогресс, не долги; одно главное действие дня — с подсказкой Компаньона, выбор можно переключить; шаги (до трёх — по одному на цель, с ярлыками) с отметками; для несделанного — уменьшить / перенести / отказаться; внизу движение недели — по каждой цели строкой. Может: отметить, решить судьбу несделанного, посмотреть неделю, в воскресенье — войти во «Встречу с собой»; сеанс 2 минуты. Откуда: открытие приложения, из Возвращения. Куда: → План недели, → Встреча с собой.<br>Решает трение: вечер начинается с долга; первый день пустой; снежный ком переносов; «нет времени на целую задачу»; «топчусь на месте»; устала от приложения.<br>Пустые состояния: день без отметок — главное действие уже на экране; всё закрыто — «вечер закрыт».</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 5 · СПИСОК</div>
+    <div class="info-card-title">План недели</div>
+    <div class="info-card-text">Для Насти. Видит: шаги недели по дням, отметки, пометки «перенесено / уменьшено» — нейтральные, без красного; после подрезки — план, пересчитанный под оставшиеся дни — по всем целям. Может: отметить шаг, вернуться к «сегодня». Откуда: Знакомство — первая неделя; Моя жизнь сегодня; Встреча — новая неделя; Возвращение — пересчитанный план. Куда: → Моя жизнь сегодня.<br>Решает трение: «с понедельника начну» без конкретики; долг не копится — подрезка видна.</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 6 · КАРТОЧКА</div>
+    <div class="info-card-title">Возвращение</div>
+    <div class="info-card-text">Настя + реплика Компаньона. Сердце продукта. Видит: спокойное «с возвращением» — без подсчёта пропущенных дней, без красных крестов и потерянных серий; реплику «Хорошо, что ты вернулась. Ничего наверстывать не нужно…»; по желанию — рассказать, что помешало; план, подрезанный под оставшиеся дни — по всем целям; один небольшой шаг на сегодня — любой из целей. Долгий перерыв — тот же экран глубже: три пути — продолжить с жёсткой подрезкой / новый цикл / пауза. Может: рассказать или промолчать, выбрать путь, сделать шаг. Откуда: открытие после пропуска или перерыва. Куда: → Моя жизнь сегодня, → План недели, → Цели и сферы; пауза → Начало.<br>Решает трение: самая опасная точка продукта — «пропустила → неловко → удаляет» (критично); «всё потеряно» после перерыва (критично).</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 7 · ФОРМА</div>
+    <div class="info-card-title">Встреча с собой</div>
+    <div class="info-card-text">Настя + Компаньон (ведёт). Фирменный ритуал. Видит: итоги недели без оценки — тактики с частотой («2 из 5 дней»); вопрос «что получилось?»; разбор помех; если был пропуск — мягкий вопрос «что помогло вернуться?»; проверку целей — «все цели ещё твои?», одну можно заменить, цикл продолжается; 1–2 изменения стратегии — по одной цели за раз: выбрать одно или оставить как есть; план следующей недели; подтверждение. Три режима: 5 минут / 1 минута (Компаньон собирает план сам) / пропустить — без вины. Откуда: Моя жизнь сегодня в воскресенье, напоминание. Куда: → План новой недели.<br>Решает трение: «воскресенье: не хочу планировать — ещё одна обязанность» (критично); «сессия превращается в домашку».<br>Пустое состояние: неделя без отметок — встреча всё равно проходит, честные итоги без оценки.</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">ЭКРАН 8 · СВОДКА</div>
+    <div class="info-card-title">Итог 12 недель</div>
+    <div class="info-card-text">Настя; муж — видит страницу итога по её выбору, личное не видно. Видит: сообщение о завершении; короткую рефлексию; сравнение исходной точки с текущей — по каждой цели, рядом её видение «зачем» из знакомства; достижения, изменения и незавершённые цели — честно; страницу итога её руками — оценка её; «поделиться»; три варианта — новый цикл / пауза / завершение. Откуда: день 85. Куда: → Цели и сферы (петля); пауза → Начало, дверь открыта.<br>Решает трение: «страх неудачи в финале — не открывает итог»; пустота после финиша — три варианта сразу; муж «не понимает, что изменилось» — страница, которую можно показать.</div>
+  </div>
+
+  <div class="section-label">Экраны v2 — после запуска</div>
+
+  <div class="info-card">
+    <div class="info-card-header">V2 · 4 ЭКРАНА</div>
+    <div class="info-card-title">Мой путь · Правила Компаньона · Карта застреваний · Настройки</div>
+    <div class="info-card-text">Мой путь (сводка) — динамика от исходной точки за весь цикл; в MVP его работу делают блок «движение недели» и итоги Встречи. Правила Компаньона (форма) — характер, тон и границы в одном месте, правит Аида раз в неделю; в MVP — в промпте при сборке. Карта застреваний (сводка) — где обрываются шаги, Return Rate, движение против % выполнения; нужны данные урока 5. Настройки (форма) — уведомления: время, частота, формат; в MVP одно напоминание по умолчанию.</div>
+  </div>
+
+  <div class="section-label blue">Пустые состояния и системные сообщения</div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">СТАТУС — НЕ ЭКРАН</div>
+    <div class="insight-card-text">Статусы живут внутри экранов: «вечер закрыт», «неделя подтверждена», «финиш отмечен». Ошибка и офлайн — оверлеи поверх любого экрана: что случилось, что уже сохранено, что делать — человеческим языком. Отметки работают без интернета, синхронизация потом. Ошибка AI — честное «не понял, повтори», сбой не выдаётся за ответ.</div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">ПУСТОЕ — ЭТО ПУТЬ, НЕ ПОЛОМКА</div>
+    <div class="insight-card-text">Начало — сам пустой экран приложения: обещание, один следующий шаг и легальная кнопка «начать позже». Встреча с собой без отметок за неделю — всё равно проходит: честные итоги, без оценки. План недели и Возвращение пустыми не бывают: история и план есть всегда. Вернувшиеся после паузы продолжают с того же места — ничего не потерялось.</div>
+  </div>
+
+  <div class="next-step">
+    <div class="next-step-header">Следующий шаг — урок 05: Данные</div>
+    <div class="next-step-text">Экраны показывают данные — теперь ясно, что именно показывать: цель, отметки, возвраты, движение. Дальше разберём, что продукт запоминает, что считает сам и что знает заранее. Без этого Компаньон не сможет подрезать план, а «Моя жизнь сегодня» — показать движение, а не галочки.</div>
+  </div>
+
+</div>
+
+<div class="tab-content" id="tab-data">
+
+  <div class="section-label">Мозг продукта: сводка</div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--accent);">10</div>
+      <div class="stat-label">разделов<br>мозга продукта</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--blue);">27</div>
+      <div class="stat-label">полей «помнит»<br>(вела Настя)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value" style="color:var(--green);">27</div>
+      <div class="stat-label">полей «вычисляет»<br>(считает сам)</div>
+    </div>
+    <div class="stat-chip">
+      <div class="stat-value">11</div>
+      <div class="stat-label">полей «знает заранее»<br>(зашито до запуска)</div>
+    </div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">КАРТА МОЗГА</div>
+    <div class="info-card-title">Каждый элемент 12 экранов нашёл источник — дыр нет</div>
+    <div class="info-card-text">Сферы (6, зашиты) → Цикл → Цели (до трёх, у каждой — ярлык сферы, свои слова и видение «зачем») → Программы (по одной на цель, 1–3 действия недели) → Недели 1–12 → Шаги дней с отметками; сбоку — Возвращения после пропусков и Встречи по воскресеньям (замена цели — на Встрече, цикл продолжается), в финале — Итог одной страницей, до трёх строк «было → стало». Правила Компаньона стоят отдельно: их читает каждый экран с голосом, правит Аида. Всего 65 полей.</div>
+  </div>
+
+  <div class="section-label accent">Разделы — что и сколько хранит мозг</div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 1 · 6 ЗАПИСЕЙ · ЗНАЕТ ЗАРАНЕЕ</div>
+    <div class="info-card-title">Направления</div>
+    <div class="info-card-text">Каркасы работают как песочница примеров: типовые шаги, короткие версии, типовые главные шаги. Настя называет до трёх целей своими словами — у каждой ярлык направления, от него подсказки примеров. Список зафиксирован (разбор НАБРОСКОВ, 01.12): здоровье и энергия · личное развитие · карьера и реализация · финансы · отношения · качество жизни — «дом/быт» и «для себя» закрывает расширенное описание «качества жизни».</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример</th></tr></thead>
+    <tbody>
+      <tr><td>название</td><td>знает заранее</td><td>«здоровье и энергия» — одно из 6</td></tr>
+      <tr><td>каркас-примеры</td><td>знает заранее</td><td>типовые шаги + короткие версии + типовые главные шаги</td></tr>
+      <tr><td>подсказка</td><td>знает заранее</td><td>«до трёх целей, у каждой своё направление»</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 2 · 1 АКТИВНЫЙ + ИСТОРИЯ</div>
+    <div class="info-card-title">Цикл</div>
+    <div class="info-card-text">Стержень: две точки — исходную и финальную, число целей и выбор после итога. Направление переехало к целям. Остальное считается, в том числе длина отсутствия — молча, для экрана не выводится.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>число целей</td><td>вычисляет</td><td>1–3, собирается в знакомстве</td></tr>
+      <tr><td>статус</td><td>вычисляет</td><td>нет цикла → знакомство → идёт → пауза → завершён</td></tr>
+      <tr><td>дата старта</td><td>вычисляет</td><td>день подтверждения программ</td></tr>
+      <tr><td>день цикла</td><td>вычисляет</td><td>сегодня − старт + 1; 85-й — финиш</td></tr>
+      <tr><td>исходная точка</td><td>помнит</td><td>«планы в заметках, бросаю к среде»</td></tr>
+      <tr><td>финальная точка</td><td>помнит</td><td>из финальной рефлексии</td></tr>
+      <tr><td>выбор после итога</td><td>помнит</td><td>новый цикл / пауза / завершение</td></tr>
+      <tr><td>последний день с действием</td><td>вычисляет</td><td>максимум отметок цикла</td></tr>
+      <tr><td>дней отсутствия</td><td>вычисляет</td><td>сегодня − последний день с действием — на экран не выводится</td></tr>
+      <tr><td>возвращений за цикл</td><td>вычисляет</td><td>число Возвращений — «сколько раз ты вернулась», для страницы Итога</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 3 · 1–3 НА ЦИКЛ</div>
+    <div class="info-card-title">Цели</div>
+    <div class="info-card-text">Компаньон собирает цели в одном разговоре: у каждой — формулировка её словами и видение «зачем, какой будет картина». «Начать позже» — тоже поле: вернулась — продолжение с того же места.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>направление</td><td>помнит</td><td>у каждой цели своё из 6: «тело», «финансы» — ярлык сбоку</td></tr>
+      <tr><td>ответы на вопросы знакомства</td><td>помнит</td><td>её словами, не шаблон</td></tr>
+      <tr><td>видение цели</td><td>помнит</td><td>«зачем: чтобы утром был заряд бодрости»</td></tr>
+      <tr><td>черновики целей</td><td>вычисляет</td><td>собираются из ответов</td></tr>
+      <tr><td>формулировки целей</td><td>помнит</td><td>до трёх, каждая подтверждена Настей</td></tr>
+      <tr><td>«начать позже»</td><td>помнит</td><td>отложила без вины</td></tr>
+      <tr><td>замена цели</td><td>помнит</td><td>какую, когда, коротко почему — приватно</td></tr>
+      <tr><td>число замен за цикл</td><td>вычисляет</td><td>при частых — Компаньон мягко предлагает цель поменьше</td></tr>
+      <tr><td>прогресс знакомства</td><td>вычисляет</td><td>сколько отвечено → «продолжим с этого же места»</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 4 · ПО 1 НА ЦЕЛЬ</div>
+    <div class="info-card-title">Программы</div>
+    <div class="info-card-text">Материал — примеры каркаса направления + ответы Насти; подгонка — её руки: убрать, уменьшить, сдвинуть. Программа маленькая: 1–3 действия недели. Прикидка времени считается, не угадывается.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>действия недели</td><td>помнит</td><td>«зарядка 3 раза» — по каждой цели, ведущие</td></tr>
+      <tr><td>привязка к цели</td><td>вычисляет</td><td>программа принадлежит своей цели</td></tr>
+      <tr><td>подгонка</td><td>помнит</td><td>убрать / уменьшить / сдвинуть</td></tr>
+      <tr><td>прикидка времени</td><td>вычисляет</td><td>сумма шагов дня по всем целям → «15–30 минут»</td></tr>
+      <tr><td>подтверждение</td><td>помнит</td><td>программы приняты — старт цикла</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 5 · 12 НА ЦИКЛ</div>
+    <div class="info-card-title">Недели</div>
+    <div class="info-card-text">План собирается из программ всех целей: первая неделя появляется сразу после знакомства, пустой не бывает. Движение недели — по каждой цели, против исходной точки, не процент выполнения.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>номер</td><td>вычисляет</td><td>1–12</td></tr>
+      <tr><td>план</td><td>вычисляет</td><td>шаги всех программ по дням</td></tr>
+      <tr><td>границы недели</td><td>знает заранее</td><td>понедельник–воскресенье; сводка встречи — по только что закончившейся неделе, дни после её конца в подсчёт не входят</td></tr>
+      <tr><td>подрезка</td><td>вычисляет</td><td>по всем целям разом после пропуска</td></tr>
+      <tr><td>движение недели</td><td>вычисляет</td><td>по каждой цели: сколько дней недели, где отмечен хотя бы один её шаг выполненным; не сумма шагов и не %; заменённая посреди недели цель показывает отметки под старым именем с меткой «· заменена», новая — с чистого листа</td></tr>
+      <tr><td>подтверждена</td><td>помнит</td><td>воскресенье, после Встречи</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 6 · 100–250 НА ЦИКЛ</div>
+    <div class="info-card-title">Шаги дня</div>
+    <div class="info-card-text">Единица, с которой живёт Настя. В дне не больше трёх шагов — по одному на цель; главное действие дня одно: подсказывает Компаньон, выбирает Настя. Текст — из каркаса-примеров или её слов, отметка — её. Перенос не размножает задачу: второй перенос — и Компаньон предлагает убрать или уменьшить. Ярлыки нейтральные, без красного.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>текст шага</td><td>знает заранее</td><td>из каркаса-примеров или слов Насти</td></tr>
+      <tr><td>короткая версия</td><td>знает заранее</td><td>«нет времени на целую задачу»</td></tr>
+      <tr><td>главный шаг своей цели</td><td>знает заранее</td><td>по одному на цель в день</td></tr>
+      <tr><td>цель шага</td><td>вычисляет</td><td>к какой из целей относится</td></tr>
+      <tr><td>главное действие дня</td><td>помнит</td><td>выбор Насти; по умолчанию — подсказка Компаньона</td></tr>
+      <tr><td>подсказка главного</td><td>вычисляет</td><td>с какой цели начать сегодня</td></tr>
+      <tr><td>день</td><td>вычисляет</td><td>назначен планом недели</td></tr>
+      <tr><td>отметка</td><td>помнит</td><td>сделано / уменьшить / перенести / отказаться</td></tr>
+      <tr><td>время отметки</td><td>помнит</td><td>когда сделано — для расчёта возвращений</td></tr>
+      <tr><td>число переносов</td><td>вычисляет</td><td>при 2+ Компаньон предлагает убрать или уменьшить</td></tr>
+      <tr><td>ярлык</td><td>вычисляет</td><td>«перенесено», «уменьшено» — без красного</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 7 · 5–15 НА ЦИКЛ</div>
+    <div class="info-card-title">Возвращения</div>
+    <div class="info-card-text">Событие, на котором стоит продукт: у прокрастинатора пропуски — норма. Фиксируется после первого действия в сутки, корзина идёт в Return Rate, причина — по желанию.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>дата</td><td>вычисляет</td><td>день возвращения</td></tr>
+      <tr><td>дней отсутствия</td><td>вычисляет</td><td>сегодня − последний день с действием — на экран не выводится</td></tr>
+      <tr><td>корзина</td><td>вычисляет</td><td>1–3 / 4–7 / 8–21 день</td></tr>
+      <tr><td>что помешало</td><td>помнит</td><td>поле, не требование</td></tr>
+      <tr><td>выбор пути</td><td>помнит</td><td>продолжить / новый цикл / пауза</td></tr>
+      <tr><td>шаг сделан</td><td>помнит</td><td>один небольшой шаг на сегодня</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card">
+    <div class="info-card-header">ДОЛГ ПОСЛЕ СДАЧИ · ЗАПИСЬ АИДЫ 07.12</div>
+    <div class="info-card-title">«Начать заново» → «пересобрать программу»</div>
+    <div class="info-card-text">В длинной версии Возвращения путь «начать заново» стирает сделанное — это против принципа «сделанное сохранится». Правильное имя пути — «пересобрать программу»: прошедшее сохраняется, меняется только то, что впереди. Сейчас не реализовывать: на демо идёт короткая версия, длинная остаётся собранной</div>
+  </div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 8 · ДО 12 НА ЦИКЛ</div>
+    <div class="info-card-title">Встречи с собой</div>
+    <div class="info-card-text">Встреча = дата + до трёх вопросов, у каждого: id, текст вопроса, ответ, статус (отвечено / не сейчас). Записей о вопросах бывает от нуля до трёх: в коротком режиме вопрос один, в «Пропустить» — ни одного. Заметки «что изменилось» — свободные строки с датой, без id вопроса. Финал одинаковый во всех режимах: тихая строка «План на месте, ничего не сгорело» и одна кнопка «Вернуться к сегодня». Предложения изменений считает Компаньон, план следующей недели подтверждается — или собирается сам в быстром режиме.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>дата</td><td>помнит</td><td>когда прошла встреча</td></tr>
+      <tr><td>вопросы — до трёх записей</td><td>помнит</td><td>у каждой: id, текст вопроса, ответ, статус (отвечено / не сейчас)</td></tr>
+      <tr><td>заметки — список строк</td><td>помнит</td><td>свободные, с датой, без привязки к вопросу</td></tr>
+      <tr><td>неделя</td><td>вычисляет</td><td>какая по счёту</td></tr>
+      <tr><td>режим</td><td>помнит</td><td>5 минут / 1 минута / пропустить</td></tr>
+      <tr><td>итоги недели</td><td>вычисляет</td><td>по каждой цели, без оценки</td></tr>
+      <tr><td>предложения изменений</td><td>вычисляет</td><td>1–2 от Компаньона</td></tr>
+      <tr><td>выбор</td><td>помнит</td><td>одно из предложений или ничего</td></tr>
+      <tr><td>план подтверждён</td><td>помнит</td><td>неделя начинается спланированной</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 9 · 1 СТРАНИЦА НА ЦИКЛ</div>
+    <div class="info-card-title">Итог</div>
+    <div class="info-card-text">Достижения и незавершённое считаются из данных цикла — честно, без глянца. Страницу собирает Настя, оценка её. «Поделиться» — выбор, не норма.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример / формула</th></tr></thead>
+    <tbody>
+      <tr><td>рефлексия</td><td>помнит</td><td>короткая, не экзамен</td></tr>
+      <tr><td>достижения</td><td>вычисляет</td><td>из отметок цикла</td></tr>
+      <tr><td>незавершённое</td><td>вычисляет</td><td>честно, без глянца</td></tr>
+      <tr><td>было → стало</td><td>вычисляет</td><td>до трёх линий: по каждой цели против исходной точки + её видение «зачем» рядом</td></tr>
+      <tr><td>итог по каждой цели</td><td>вычисляет</td><td>ведущие действия сложились в итог — словами, без процентов</td></tr>
+      <tr><td>страница</td><td>помнит</td><td>собрана её руками</td></tr>
+      <tr><td>оценка</td><td>помнит</td><td>её, не приложения</td></tr>
+      <tr><td>поделилась</td><td>помнит</td><td>с мужем — по её выбору</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 10 · 1 НАБОР</div>
+    <div class="info-card-title">Правила Компаньона</div>
+    <div class="info-card-text">В MVP живут в промпте при сборке, правка кодом; панель Аиды — v2. Главное зашитое правило: не показывать цифры пропусков и потерянные серии.</div>
+  </div>
+  <table class="complexity-table">
+    <thead><tr><th>Поле</th><th>Тип памяти</th><th>Пример</th></tr></thead>
+    <tbody>
+      <tr><td>правило</td><td>знает заранее</td><td>не ругать, не стыдить, не обесценивать</td></tr>
+      <tr><td>тон</td><td>знает заранее</td><td>без рода, обращение на «ты»</td></tr>
+      <tr><td>границы</td><td>знает заранее</td><td>не отнимать время семьи, не стать источником вины</td></tr>
+      <tr><td>запрет цифр</td><td>знает заранее</td><td>пропущенные дни и серии не показываются</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">РАЗДЕЛ 11 · ДВА СЛОЯ · РЕШЕНИЕ 07.12</div>
+    <div class="info-card-title">ИИ в приложении</div>
+    <div class="info-card-text">Слой 1 — слова церемонии: реплики Компаньона. Авторский текст, модель их не пишет — правит Аида. Слой 2 — понимание свободного текста: здесь работает модель. Места: Знакомство (черновик цели → цель и шаги), Возвращение (что помешало → подрезка и один шаг), План недели (цель → шаги по дням), Встреча (сводка своими словами, замечания через недели), Итог (было → стало). На «Сегодня» и «Целях» ИИ не нужен.<br>Правило надёжности: все расчёты — алгоритмом на устройстве, модель отвечает только за слова; при сбое или без сети экран работает полностью — слова деградируют до заготовок. Один вызов на шаг: Знакомство — в конце шага, Встреча — один раз на всю встречу.<br>Приватность (отдельное решение 07.12): данные хранятся на устройстве; любой вызов модели отправляет личный текст наружу. Наружу уходит только текст текущего шага, написанный человеком, и короткая инструкция. Никогда не отправляются: история разговоров, отметки, пропуски, цифры, план целиком, профиль. При сбое или офлайне — ничего не отправляется. Ответы модели дольше сессии не хранятся.</div>
+  </div>
+
+  <div class="section-label green">Связи и Return Rate</div>
+
+  <div class="info-card green-left">
+    <div class="info-card-header">ЦЕПОЧКА ЦИКЛА</div>
+    <div class="info-card-title">Цикл держит всё: от целей до итога</div>
+    <div class="info-card-text">Цикл → Цели (до трёх, у каждой — ярлык сферы, её словами, видение) → Программы (по одной на цель) → Недели 1–12 → Шаги дней · Цикл → Возвращения (после каждого пропуска, подрезка всех целей) · Неделя → Встреча (одна в воскресенье; замена цели — здесь, цикл продолжается) · Цикл → Итог (одна страница, до трёх строк). Правила Компаньона — отдельные: к данным Насти не привязаны, читаются везде.<br>Ответы на вопросы: «что сделано за неделю?» — Неделя → Шаги по целям; «сколько её не было?» — Цикл → Возвращение (внутренняя цифра, Насте не показывается); «что изменилось с исходной точки?» — было → стало по каждой цели; «какой шаг предложить при возврате?» — Возвращение → оставшиеся Шаги любой цели.</div>
+  </div>
+
+  <div class="info-card green-left">
+    <div class="info-card-header">ЗАМЕР УРОКА 3 ВЫПОЛНЕН</div>
+    <div class="info-card-title">Return Rate считается из данных</div>
+    <div class="info-card-text">Возвращение фиксируется после первого действия в сутки; длина отсутствия = сегодня − последний день с действием; корзины 1–3 / 4–7 / 8–21 день. «Сколько вернулись», а не «сколько выполнили» — главная цифра здоровья продукта теперь обеспечена данными. Порог долгого перерыва — 14 дней: тот же экран, три пути.</div>
+  </div>
+
+  <div class="section-label blue">Кто что видит — приватность</div>
+
+  <table class="complexity-table">
+    <thead>
+      <tr>
+        <th>Данные</th>
+        <th>Настя</th>
+        <th>Компаньон</th>
+        <th>Муж</th>
+        <th>Аида</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Цель, ответы, отметки</td><td>всё своё</td><td>читает ситуацию</td><td>не видит</td><td>не видит</td></tr>
+      <tr><td>«Что помешало», ответы Встречи, рефлексия</td><td>видит</td><td>только для реплики</td><td>не видит никогда</td><td>не видит</td></tr>
+      <tr><td>Число пропущенных дней</td><td>не выводится на экран</td><td>знает, молчит</td><td>не видит</td><td>только корзины (v2)</td></tr>
+      <tr><td>Страница итога</td><td>собирает сама</td><td>—</td><td>видит по её выбору</td><td>не видит</td></tr>
+      <tr><td>Аналитика застреваний (v2)</td><td>обезличенно</td><td>—</td><td>—</td><td>видит с согласия</td></tr>
+    </tbody>
+  </table>
+
+  <div class="insight-card">
+    <div class="insight-card-header">ГРАНИЦА, КОТОРАЯ НЕ ВИДНА</div>
+    <div class="insight-card-text">Данные о пропусках есть — но экран их не показывает даже Насте: «без подсчёта пропущенных дней» — принцип урока 3, теперь зашитый в правила Компаньона. «Что помешало», ответы Встречи и финальная рефлексия — только Настя, никогда никому. Пустое — это состояние, не ошибка: день без отметок, «вечер закрыт», неделя без отметок, итог без достижений.</div>
+  </div>
+
+  <div class="insight-card">
+    <div class="insight-card-header">ГДЕ ЖИВУТ ДАННЫЕ</div>
+    <div class="insight-card-text">Отметки и план — на телефоне Насти, работают офлайн (транспорт, лифт, дача), синхронизация при сети. Реплики Компаньона — лёгкий запрос к ИИ-модели через сервер. Аккаунта в MVP нет, данные привязаны к телефону; вопрос «что при смене телефона» (урок 4) честно открыт — экспорт на второй этаж. Карта застреваний (v2) — обезличенная выгрузка с согласия.</div>
+  </div>
+
+  <div class="dark-block">
+    <div class="dark-label">Зашить до первого пользователя</div>
+    <div class="dark-text">
+      6 сфер с каркасами-примерами: типовые шаги, короткие версии, типовые главные шаги — здоровье и энергия · личное развитие · карьера и реализация · финансы · отношения · качество жизни<br>
+      вопросы знакомства: два общих + по одному на каждую цель + видение; реплики Компаньона (урок 3)<br>
+      Правило Компаньона: не ругать, не стыдить, без рода, на «ты»<br>
+      Статусы шага и нейтральные ярлыки: перенесено / уменьшено / отказ<br>
+      Корзины возвращения 1–3 / 4–7 / 8–21 день, порог перерыва — 14 дней<br>
+      Правило подрезки плана и одно напоминание по умолчанию
+    </div>
+  </div>
+
+  <div class="next-step">
+    <div class="next-step-header">Следующий шаг — урок 06: Контент</div>
+    <div class="next-step-text">Мозг описан — теперь продукт заговорит. Кнопки, подсказки, ошибки, пустые экраны: все тексты, которые Настя и Компаньон скажут друг другу. Данные подсказывают, где нужны слова: у каждого поля «помнит» — подсказка, у каждого «вычисляет» — формулировка результата, у каждого пустого состояния — свой текст без вины.</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 06: КОНТЕНТ -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="tab-content" id="tab-content">
+
+  <div class="formula-block">
+    <div class="formula-text">Продукт говорит <em>тёплым голосом на «ты»</em>: кнопки — глаголы, ошибки — «что случилось + что сохранено + что делать», подсказки — пример, а не инструкция, пустое — приглашение, а не тупик</div>
+    <div class="formula-caption">Голос продукта — урок 06</div>
+  </div>
+
+  <div class="info-card green-left">
+    <div class="info-card-header">ГОЛОС ПРОДУКТА</div>
+    <div class="info-card-title">Тёплый, спокойный, поддерживающий, честный, без вины</div>
+    <div class="info-card-text">Зачем такой голос: поддерживать, а не оценивать — тёплый, честный, с уважением к выбору и возможностям пользователя<br>Так говорим: «Хорошо, что ты вернулась. Ничего наверстывать не нужно» · «Отметка не сохранилась, но всё сделанное на месте» · «Можно попробовать ещё раз — я подожду»<br>Так НЕ говорим: «Вы пропустили 5 дней! Не сдавайся!» — подсчёт и крик · «Вы не выполнили задачу вовремя!» — давление и оценка · «Ошибка 500, повторите попытку позднее» — машина без помощи · «Поздравляем, вы достигли цели!» — оценку даёт Настя, не приложение<br>Правила: обращение на «ты» · Компаньон — без рода и оценочных фраз: настоящее время, «мы» мягко (поддержка без слияния), существительные вместо прошедших глаголов («возвращение», а не «вернулся») · цифры пропусков скрыты даже в похвале · ошибки — теплее обычного: поддержка + причина простыми словами · приложение не оценивает — только поддержка самостоятельных оценок Насти («Ты выбрала свой ритм — это важно») · цитируются только слова, набранные руками: нажатия кнопок и ярлыки плашек в кавычки не берутся (решение Аиды 07.12) · модель советует, когда её ПРОСЯТ: нажали «Посоветовать шаг» — совет уместен; заполнять собой то, о чём не просили, нельзя (решение Аиды 07.12)</div>
+  </div>
+
+  <div class="section-label blue">Тексты по экранам</div>
+
+  <div class="info-card">
+    <div class="info-card-header">ЭКРАН 1 · НАЧАЛО</div>
+    <div class="info-card-title">«До трёх целей. 12 недель. Маленькие шаги»</div>
+    <div class="info-card-text">Действия: «Выбрать цели» · «Начать позже» · «Продолжить знакомство» · «Продолжить цикл — день N» (возврат из паузы, план на месте)<br>Обратная связь: «Хорошо. Всё останется здесь — вернёшься, когда будет время» · ошибка: «Не получилось сохранить. Ничего не потерялось — попробуй ещё раз»<br>Пустое: экран сам — обещание, один шаг и легальное «позже». Подзаголовок: «Не „измени жизнь“ — приблизиться к тому, кем хочешь быть. Этого достаточно»</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">ЭКРАН 2 · ЦЕЛИ И СФЕРЫ</div>
+    <div class="info-card-title">«Что хочешь изменить? До трёх целей»</div>
+    <div class="info-card-text">Действия: «Выбрать» на каждой из 6 карточек сфер (Компаньон подскажет примеры целей) · «Своя цель» — поле с кнопкой «Ответить»; «Продолжить» забирает текст из поля, даже если Enter не нажат (решение Аиды 07.12: написанную цель нельзя потерять) · «Не знаю, что выбрать» — дверь на Знакомство: темы показываются там, у счётчика их нет (Аида 07.12) · «Продолжить» (при нуле — подсказка «Сначала назови хотя бы одну — одной на старте достаточно» вместо счётчика) · «Назад»<br>Подпись для новых: «Назови то, что хочешь изменить — своими словами, идеальный старт не нужен»<br>Строка у счётчика: «До трёх. Одной достаточно.» (Аида 07.12: лекция про пользу трёх целей убрана — пять предложений человеку, который сказал «не знаю», и это уговаривание)<br>Двойная цель: «И тело, и деньги — это две цели. Назовём обе? У тебя ещё есть место»<br>Дверь замены цели: осознанная — Встреча с собой (воскресенье, цикл продолжается); новый цикл: кризисная — «Начать заново» в Возвращении, в любой день — v2<br>Обратная связь: «Три цели: питание, зарядка, откладывать. К каждой вернёмся на первой неделе» · ошибка AI: «Кажется, мы друг друга не поняли. Скажи по-другому?»<br>Пустое: не бывает — 6 сфер зашиты заранее; одна цель вместо трёх — нормальная раскладка</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">ЭКРАН 3 · ЗНАКОМСТВО С КОМПАНЬОНОМ</div>
+    <div class="info-card-title">«Привет! Я буду рядом все 12 недель. Поговорим про твои цели — отвечай своими словами, как есть. Это не экзамен»</div>
+    <div class="info-card-text">Вопросы: рамка из трёх, одинакова для всех тем — «Что сейчас не так?» (первый вопрос — состояние, не желание, решение Аиды 07.12) · «А как хочется, чтобы было?» · «Что тогда станет возможным?»; вопрос — пузырь Компаньона, ответ — пузырь человека, следующий появляется после ответа на предыдущий; у каждого вопроса — «Пропустить» (решение Аиды 07.12: у всех или ни у одного), пропущенный ответ показывается строкой «Не сейчас»<br>Правило показа (Аида 07.12): тема есть — сразу вопросы, без тем; пришёл без цели и без темы — «Тогда начнём с одной из тем — выбери», шесть тем широкими кнопками (как варианты ответа) и «Пропустить» → назад на Цели (выбор без выхода — тупик); тап по теме открывает вопросы без цитаты. Развилка тем одна — здесь: на Целях «Не знаю, что выбрать» ведёт сюда без выбора. Тема — тема разговора, не выбор цели: счётчик на Целях она не двигает, цель соберётся из разговора<br>Цитата: тема звучит один раз — «Твои слова: „…“» (набрана руками) или «Твой выбор: „…“» (выбрана из списка); тема с плашки сомнения не цитируется и не объявляется — цитируются только слова, набранные руками (решение Аиды 07.12)<br>Действия: «Ответить» · «Да, это она» / «Сказать иначе» · «Пропустить» (у каждого вопроса рамки) · подгонка программ: «Убрать» / «Сделать короче» / «Сдвинуть» (шаг — на другой день недели, не весь цикл) · «Подтвердить программы»<br>Не цель (ветка): обстоятельство или боль — деньги, болезнь, утрата, «ничего не хочу» — программу не получают; модель отвечает короткой бережной строкой, формат проверяется так же строго, при отклонении — заготовки; в промпте прямым текстом: не хвалить, не советовать, не оценивать, цель — словами человека, без переписывания в «снизить вес на 5 кг»<br>Кризисное правило: самоповреждение и «не хочу жить» — не цель, программа не строится, экран отвечает бережно и ведёт к живой помощи — близкий человек, врач, служба психологической помощи; работает заготовкой даже без модели; номера конкретных служб не пишем, пока не проверим<br>Обратная связь: «Вот цель из твоих слов: „…“. Похоже на правду?» · шаги из слов не собрались (guessed) — не выдумывать: «Вот цель: „…“» + «Из твоих слов шаги не собрались. Что сделаешь первым?» + поле «что сделаешь — и сколько минут» и «Добавить шаг»; «Посоветовать шаг» рядом — для тех, кто сам захочет (решение Аиды 07.12) · «Получается 15–30 минут в день на все цели вместе. Много? Уменьшим шаги — программы подстроятся» · не цель: короткая бережная строка от модели; заготовка — «Такое не разбирают по шагам, и программа сейчас не нужна. Важнее живая помощь — близкий человек, врач или служба психологической помощи. Когда станет легче, приложение будет здесь» · успех: «Готово! Первая неделя собрана — от неё и начнём» · пустой ответ: «Пары слов хватит — скажи как есть. Не сейчас? Продолжим с этого же места» · переходное: «Секунду, собираю твои программы…»<br>Пустое: не бывает — диалог ведёт Компаньон; цели по одной, три — потолком</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">ЭКРАН 4 · МОЯ ЖИЗНЬ СЕГОДНЯ</div>
+    <div class="info-card-title">«Сегодня сделано: 2 шага» — прогресс первым, не список долгов</div>
+    <div class="info-card-text">Действия: «Отметить» · «Сделать короткую версию» · судьба несделанного: «Уменьшить — короткая версия сегодня» · «Перенести — на завтра. Без штрафов» · «Отказаться — честно убрать. Это не провал» · «Посмотреть неделю» · «Встретиться с собой» (воскресенье) · «Закрыть день» (вечер без сил) · «Изменить решение» (после закрытия)<br>Обратная связь: «Вечер закрыт. Все шаги получили решение — до завтра» · повторный перенос: «Этот шаг уже переезжал. Перенести можно — а можно уменьшить или убрать. Что честнее?» — один раз на шаг, повторное «Перенести» переносим молча · первый день: «Первый день. Начни с главного шага — он один»<br>Главное действие — первым, с подписью «Компаньон предлагает — выбор твой», можно переключить на шаг другой цели. Шаги дня — до трёх, по одному на цель, с ярлыками. Движение недели: «Зарядка: 2 раза за неделю — на старте не было ни одного» + её слова с Встречи; против исходной точки, не процентом<br>Пустое: днём «День ещё не начат — так бывает. Главное действие уже на экране: начни с него»; вечером без сил «Нет сил на шаги сегодня — так бывает. Можно честно закрыть день: завтра встретим мягко, без долгов»</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">ЭКРАН 5 · ПЛАН НЕДЕЛИ</div>
+    <div class="info-card-title">«Неделя 3 из 12»</div>
+    <div class="info-card-text">Действия: «Отметить» · «Вернуться к сегодня» — закреплена при прокрутке, якорь в длинной неделе<br>Обратная связь: подрезка — «План пересчитан под оставшиеся дни — по всем целям, долг не копится»; ярлыки нейтральные, без красного: «перенесено» · «уменьшено» · «убрано»; шаги из всех программ, с ярлыком цели<br>Подсказка при переносе: «Шаг переедет на завтра — один раз без вопросов»<br>Правила: прогресс-бар не ставим — проценты выполнения не показываем нигде; v2 для длинных программ: фильтр «только оставшиеся», свёрнутый выполненный, «за неделю сделано N» — отсутствие долга важнее прироста<br>Пустое: не бывает — первая неделя собирается сразу после Знакомства</div>
+  </div>
+
+  <div class="info-card green-left">
+    <div class="info-card-header">ЭКРАН 6 · ВОЗВРАЩЕНИЕ</div>
+    <div class="info-card-title">«С возвращением» — без цифр пропусков, без красных крестов</div>
+    <div class="info-card-text">Реплика Компаньона (утверждена, урок 3): «Хорошо, что ты вернулась. Ничего наверстывать не нужно. Давай начнём с того, что сейчас тебе по силам»<br>Действия: «Сделать его» — один небольшой шаг любой из целей · «Другой шаг» — лёгкие варианты из оставшихся (любой цели), если этот не по силам · «Отправить» / «Не рассказывать» — причина не обязательна<br>Подсказка: «Хочешь рассказать, что помешало? Не обязательно» — пример: «Например: дети болели, было не до того»<br>Подрезка: «План пересчитан под оставшиеся дни — по всем целям. Так дел не накопилось»<br>Долгий перерыв — три пути: «Продолжить цикл — план сильно подрезан, но путь тот же» · «Начать заново — опыт прежнего при тебе» · «Взять паузу — приложение подождёт. Отдых — тоже часть пути»<br>Успех: «Шаг сделан. Этого достаточно на сегодня — закрывай день с чистой совестью»<br>Пустое: не бывает — история и план есть всегда</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">ЭКРАН 7 · ВСТРЕЧА С СОБОЙ</div>
+    <div class="info-card-title">«Неделя закончилась. Посмотрим на неё без оценок»</div>
+    <div class="info-card-text">Действия: «Полная — 5 минут» · «Быстрая — 1 минута» · «Пропустить» · «Заменить цель» / «Оставить как есть» · «Принять изменение» / «Оставить как есть» · «Начать новый цикл» / «Оставить всё как есть» · «Взять паузу» · «Подтвердить план»<br>Обратная связь: «На этой неделе: зарядка 15 минут перед работой — 2 из 5 дней. Плюс то, что изменилось: [движение]» · проверка целей: «Все цели ещё твои? Одну можно заменить — цикл продолжится, сделанное сохранится» · замена: «Передумать — не значит сдаться. Новая цель встанет на её место с чистого листа» · частые замены: «Цели меняются часто — может, взять цель поменьше?» · предложение: «Одно изменение на следующую неделю, по цели [какая]: [предложение]. Хочешь — оставим всё как есть» · быстрый режим: «Соберу план сам — тебе остаётся подтвердить» + фид: «За неделю сделано: [шаги по целям]. План новой недели: [кратко]. Подтвердишь?» · пропуск: «Хорошо. Без встречи на этой неделе — так тоже можно. Захочешь — я всегда рядом»<br>Новый цикл: «Новый цикл — не потеря, а новый этап. Предыдущий опыт останется с тобой»<br>Воскресенье пропущено: неделя не стартует молча — мини-встреча при первом входе: «Неделя началась без встречи — так бывает. План уже собран. Подтвердишь за минуту?»; «Пропустить» остаётся без вины; итоги — тактики по очереди, 5 минут остаются 5 минутами<br>Подсказки: «Что получилось?» — «своими словами, как есть» · «Что было трудно?» — «Например: вечер улетел в сериал» · «Что помогло вернуться?» (если в неделе был пропуск)<br>Пустое: «На этой неделе не было отметок. Встреча всё равно пройдёт. Может, вернёмся к одному шагу?»</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">ЭКРАН 8 · ИТОГ 12 НЕДЕЛЬ</div>
+    <div class="info-card-title">«12 недель позади. Не спешим — посмотри, какой была дорога»</div>
+    <div class="info-card-text">Строка возвращений (урок 5): «Возвращений за цикл: N. Паузы случались, а цикл продолжался. Это не серия — это навык»<br>Было → стало — по каждой цели своей строкой, рядом её видение «зачем» из знакомства: «Питание: было „планы в заметках, бросаю к среде“, стало …» + «зачем: чтобы утром был заряд бодрости» · «Не дошло до конца: [цели]. Так бывает — это не провал; можно взять их в новый цикл»<br>Действия: «Написать пару строк» · «Собрать страницу» · «Поделиться страницей» · три двери: «Начать новый цикл» (с подтверждением «Двенадцать недель закончены. Начать новый цикл? Старые цели и отметки сохранятся в архиве» + «Ещё нет»; прошлый цикл целиком уходит в архив — снапшот в хранилище, виден в «Скачать данные»; решение Аиды 07.12; подпись: «Ты уже знаешь, как это бывает — в этот раз можно по-своему»; «прошлая дорога» на Итоге — отложено, v2) / «Взять паузу» / «Завершить»<br>Поделиться — подпись: «Показать можно только эту страницу. Личные ответы и разговоры останутся с тобой»; v2 — ссылка с анонимным токеном, дооформление: значок, фото, стикер<br>Завершение: «Спасибо за эти 12 недель — и за верность себе. Итоги остаются с тобой, продолжать не обязательно»</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">СИСТЕМНЫЕ СОСТОЯНИЯ</div>
+    <div class="info-card-title">Поверх любого экрана — оверлеи человеческим языком</div>
+    <div class="info-card-text">Ошибка: «Что-то пошло не так. Твои отметки в безопасности — они на телефоне. Попробуй ещё раз»<br>Офлайн: «Нет сети — не страшно. Отметки работают и сохраняются здесь, синхронизируем, когда сеть вернётся»<br>Ошибка AI: «Кажется, мы друг друга не поняли. Скажи по-другому?» — сбой не выдаётся за осмысленный ответ<br>Восстановление: «Прогресс восстановлен: недели и отметки на месте»<br>Переходные: «Сохраняем…» · «Собираем план…» · «Секунду…»<br>Напоминания (ротация): будня — «Вечер. Две минуты — и день закрыт» / «Краткий шаг сегодня уже меняет больше, чем кажется»; воскресенья — «Встреча с собой: 5 минут, или 1, или пропустить» / «Сегодня Встреча с собой — можно всё переосмыслить» — без подсчёта и упрёка; на паузе напоминания молчат<br>Офлайн-реплики: возвращение и подсказки сфер (примеры целей) зашиты локально, живая генерация — онлайн</div>
+  </div>
+
+  <div class="section-label blue">Зашитые тексты — 6 сфер</div>
+
+  <table class="complexity-table">
+    <thead>
+      <tr>
+        <th>Сфера</th>
+        <th>Строка на карточке</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Здоровье и энергия</td><td>«Сон, тело, привычки — фундамент, на котором стоит всё остальное»</td></tr>
+      <tr><td>Личное развитие</td><td>«Навыки, знания, творчество — то, что растит тебя как человека»</td></tr>
+      <tr><td>Карьера и реализация</td><td>«Работа, рост, своё дело — половина жизни, и она может нравиться»</td></tr>
+      <tr><td>Финансы</td><td>«Деньги под контролем: учёт, накопления, спокойствие»</td></tr>
+      <tr><td>Отношения</td><td>«Близкие и важные люди: время вместе, разговоры, тепло»</td></tr>
+      <tr><td>Качество жизни</td><td>«Дом, быт, „для себя“ — жизнь, в которой хочется быть»</td></tr>
+    </tbody>
+  </table>
+
+  <div class="dark-block">
+    <div class="dark-label">7 правил контента</div>
+    <div class="dark-text">
+      1. Русский текст, английский код<br>
+      2. alt для каждого изображения<br>
+      3. Semantic HTML — один h1 на страницу<br>
+      4. Описательные ссылки: «посмотреть неделю», не «нажмите здесь» и не «Подробнее» — конкретно, что откроется<br>
+      5. Голос: тёплый и дружеский, на «ты»; Компаньон без рода и оценочных фраз; цифры пропусков скрыты<br>
+      6. Кнопки — глаголы: «Отметить», не «Отметка»<br>
+      7. Ошибки: что случилось + что сохранено + что делать
+    </div>
+  </div>
+
+  <div class="next-step">
+    <div class="next-step-header">Следующий шаг — урок 07: Анонс</div>
+    <div class="next-step-text">Шесть вкладок готовы: идея, пользователи, пути, экраны, данные, тексты. На следующем шаге сожмём всё в два предложения и найдём первых людей, которые захотят попробовать. Голос уже выбран — анонс заговорит им.</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!-- TAB 07: АНОНС -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="tab-content" id="tab-announce">
+
+  <div class="formula-block">
+    <div class="formula-text">«Начну с понедельника» заканчивается третьей пустой распечаткой на холодильнике — <em>не от лени, а от стыда</em>. Свои 12 недель — приложение, где <em>пропуск не конец</em>: план подстраивается под реальную жизнь, помощник встречает без упрёка, а через 12 недель — <em>итог, который не стыдно показать</em></div>
+    <div class="formula-caption">Ядро анонса — урок 07</div>
+  </div>
+
+  <div class="section-label accent">Варианты для каналов</div>
+
+  <div class="info-card accent-left">
+    <div class="info-card-header">СООБЩЕНИЕ ДРУГУ</div>
+    <div class="info-card-title">Личное приглашение — прямой вопрос</div>
+    <div class="info-card-text">«Привет! Я делаю приложение для тех, кто „начнёт с понедельника“ — а бросает после первого пропуска. Здесь не надо начинать заново: план подстраивается, и никто не ругает. Позвать тебя в первых тестеров?»</div>
+  </div>
+
+  <div class="info-card blue-left">
+    <div class="info-card-header">ПОСТ В TELEGRAM</div>
+    <div class="info-card-title">Проблема → решение → «первые десять»</div>
+    <div class="info-card-text">«„Начну с понедельника“ — сколько раз уже?<br>У меня дома три трекера на холодильнике, и все они умерли после первой пропущенной галочки — не от лени, а от стыда.<br>Теперь я делаю приложение, где пропуск не ставит крест: план сам подстраивается, помощник не ругает, а через 12 недель — итог, который не стыдно показать.<br>Хочу позвать тебя в первые 10 человек для теста. Напиши в личку — расскажу подробнее»</div>
+  </div>
+
+  <div class="info-card green-left">
+    <div class="info-card-header">ПОСТ В INSTAGRAM · ГЛАВНЫЙ КАНАЛ</div>
+    <div class="info-card-title">Три мёртвых трекера и приложение, где пропуск не конец</div>
+    <div class="info-card-text">«У меня было три трекера на холодильнике. Каждый — смерть после первого пропуска: понедельник, среда, стыд.<br>Теперь делаю приложение, где пропуск — не конец. План подстраивается, помощник встречает без упрёка, и ты возвращаешься в ритм.<br>Через 12 недель — итог на одной странице, который не стыдно показать.<br>Первые 10 попробуют бесплатно. Пиши в директ»<br>Визуал: первый кадр — фраза «пропуск — не конец» на спокойном фоне, без стоковых людей</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">СТОРИС · КОРОТКАЯ ВЕРСИЯ</div>
+    <div class="info-card-title">Три строки для быстрой публикации</div>
+    <div class="info-card-text">«Пропустила — не конец. Первые 10 тестируют бесплатно. Пиши в директ»</div>
+  </div>
+
+  <div class="info-card">
+    <div class="info-card-header">ПРИГЛАШЕНИЕ И ИМЯ</div>
+    <div class="info-card-title">Первые десять — для постов, прямой вопрос — для личных</div>
+    <div class="info-card-text">Публичные посты: «первые десять бесплатно» — закрытый круг первой волны<br>Личные сообщения: «Позвать тебя в первых тестеров?»<br>Про цену ничего не обещаем: открытый вопрос денег остаётся открытым, «бесплатно» касается только первой десятки<br>Первая волна идёт без имени: зовём «в тест моего приложения»<br>Имя выбрано: «Свои 12 недель», запасное «Снова»<br>Связка — слоган первой строкой, имя ответом: «Будь тем, кем хочешь быть» / «Свои 12 недель»<br>Перед стартом проверить: домен, ники в Инстаграме и Telegram, поиск — нет ли сильного игрока<br>Лозунг живёт снаружи — внутри приложения подзаголовок прежний: «Не „измени жизнь“ — приблизиться к тому, кем хочешь быть»</div>
+  </div>
+
+  <div class="section-label">Проверки — анонс прошёл</div>
+
+  <div class="assumption-grid">
+    <div class="assumption-item check">
+      <div class="assumption-label">Понятно без контекста</div>
+      <div class="assumption-text">Трекер на холодильнике и стыд после пропуска узнаваемы каждому, кто хоть раз начинал «с понедельника». Жаргона нет, все слова простые.</div>
+      <div class="assumption-when">Проверка урока 07</div>
+    </div>
+    <div class="assumption-item check">
+      <div class="assumption-label">Хочется попробовать</div>
+      <div class="assumption-text">Боль названа точно и без давления, «первые 10» дают закрытость теста, а не распродажу. Ядро во всех форматах одно: стыд после пропуска → пропуск не конец.</div>
+      <div class="assumption-when">Проверка урока 07</div>
+    </div>
+    <div class="assumption-item check">
+      <div class="assumption-label">Ясно, что делать дальше</div>
+      <div class="assumption-text">В каждом формате одно действие: написать — в личку или директ. Приглашение стоит в конце каждого текста.</div>
+      <div class="assumption-when">Проверка урока 07</div>
+    </div>
+  </div>
+
+  <div class="dark-block">
+    <div class="dark-label">Итоги Недели 1 — весь паспорт</div>
+    <div class="dark-text">
+      Идея: не идеальный график, а мягкое возвращение в свой ритм после срыва или паузы<br>
+      Пользователи: 4 роли — Настя 34, Компаньон, муж-свидетель, Аида-автор<br>
+      Пути: 11 карточек, 70 шагов; главное напряжение — день после пропуска<br>
+      Экраны: 8 экранов MVP + 4 на второй этаж; «Цели и сферы» — до трёх целей с ярлыками<br>
+      Данные: 10 разделов, 65 полей; до трёх целей на цикл, замена — на Встрече; отметки на телефоне, реплики через лёгкий сервер<br>
+      Контент: тёплый голос на «ты», ~120 текстов + FAQ<br>
+      Анонс: ядро + 4 формата, «первые десять»
+    </div>
+  </div>
+
+  <div class="next-step">
+    <div class="next-step-header">Неделя 2 — сборка</div>
+    <div class="next-step-text">Паспорт = техзадание. Теперь Claude прочитает его целиком и превратит в работающий продукт: экраны станут компонентами, данные — структурой, тексты — интерфейсом. Первая неделя была мышлением — вторая строит.</div>
+  </div>
+
+</div>
+
+<script>
+const tabMap = {
+  'idea': 'tab-idea',
+  'users': 'tab-users',
+  'paths': 'tab-paths',
+  'screens': 'tab-screens',
+  'data': 'tab-data',
+  'content': 'tab-content',
+  'announce': 'tab-announce'
+};
+
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content, .locked-content').forEach(c => c.classList.remove('active'));
+
+  const target = document.getElementById(tabMap[id]);
+  if (target) target.classList.add('active');
+
+  event.currentTarget.classList.add('active');
+}
+
+document.querySelectorAll('.tab:not(.tab-locked)').forEach(tab => {
+  tab.addEventListener('click', function() {
+    const id = Object.keys(tabMap).find(k =>
+      this.textContent.toLowerCase().includes(k.substring(0, 4))
+    );
+  });
+});
+</script>

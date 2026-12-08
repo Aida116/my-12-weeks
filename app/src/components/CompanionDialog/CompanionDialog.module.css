@@ -1,0 +1,104 @@
+.dialog {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  animation: breatheIn 280ms ease-out 80ms backwards;
+}
+
+@keyframes breatheIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    animation: none;
+  }
+}
+
+.mark {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.plainText {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+}
+
+.lead {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-heading);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.bubble {
+  background: var(--color-card);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius) var(--radius) var(--radius) 4px;
+  box-shadow: var(--shadow);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-text);
+  font-size: var(--font-size-body);
+}
+
+.dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: var(--spacing-xs);
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: dotPulse 600ms ease-in-out infinite;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes dotPulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.word {
+  animation: wordIn 240ms ease-out backwards;
+}
+
+@keyframes wordIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .dot {
+    animation: none;
+  }
+}

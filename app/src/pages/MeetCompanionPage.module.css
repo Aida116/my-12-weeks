@@ -1,0 +1,115 @@
+.collecting {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.quietHint {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.goalCounter {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.sourceLine {
+  margin: 0;
+  align-self: flex-end;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-text-secondary);
+}
+
+.personLine {
+  margin: 0;
+  align-self: flex-end;
+  max-width: 85%;
+  background: var(--color-accent-strong);
+  border-radius: var(--radius);
+  border-bottom-right-radius: 4px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+  color: var(--color-on-accent);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  font-family: var(--font-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.optionArrow {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--color-accent-strong);
+}
+
+.option:hover {
+  border-color: var(--color-accent);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.door {
+  margin: 0;
+  padding: 0;
+  align-self: flex-start;
+  font-family: var(--font-body);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height);
+  color: var(--color-accent-strong);
+  background: none;
+  border: none;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.door:hover {
+  filter: brightness(0.9);
+}
+
+.otherForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.otherForm > div {
+  flex: 1 1 160px;
+}
+
+@media (max-width: 640px) {
+  .option {
+    min-height: 44px;
+  }
+}

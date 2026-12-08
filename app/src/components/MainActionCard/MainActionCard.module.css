@@ -1,0 +1,79 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+/* сделанное главное действие не кричит акцентом — спокойно, с галочкой успеха */
+.cardDone {
+  background: var(--color-bg);
+  border-color: var(--color-border);
+}
+
+.cardDone .label,
+.cardDone .note {
+  color: var(--color-text-secondary);
+}
+
+.cardDone .title {
+  color: var(--color-text);
+}
+
+.cardDone .check {
+  color: var(--color-success);
+}
+
+.label {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  color: color-mix(in srgb, var(--color-on-accent) 75%, var(--color-accent));
+}
+
+.sphereBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-accent-strong);
+  background: var(--color-bg);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  white-space: nowrap;
+}
+
+.sphereBadge > svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: var(--font-size-heading);
+  line-height: 1.2;
+  color: var(--color-on-accent);
+}
+
+.check {
+  width: 20px;
+  height: 20px;
+  margin-right: var(--spacing-xs);
+  vertical-align: -3px;
+  flex-shrink: 0;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: color-mix(in srgb, var(--color-on-accent) 75%, var(--color-accent));
+}
