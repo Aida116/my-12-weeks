@@ -1,5 +1,5 @@
 import type { AppData, GoalRecord, MarkRecord, StepMark } from './store'
-import { addDays, daysBetween, todayISO, weekStartISO } from './dates'
+import { addDays, daysBetween, todayISO, weekStartISO, weekdayIndex } from './dates'
 import { plural } from '../utils/plural'
 import { stepMinutes } from '../utils/days'
 
@@ -96,23 +96,33 @@ export function cycleDay(data: AppData): number | null {
   return daysBetween(data.cycleStart, todayISO()) + 1
 }
 
-// пропуск: день после старта цикла и всех программ без отметок, либо шаг перенесён или убран
+// «покидала» — только разрыв: возвращение через экран ритма либо день,
+// где шаги были по плану, а отметок не появилось вовсе.
+// перенос и отказ — не разрыв: приложение само обещает «без штрафов»
 export function weekHadSkip(data: AppData, weekStart: string): boolean {
   const today = todayISO()
   if (data.cycleStart === null) return false
+  const weekEnd = weekDates(weekStart)[6]
+  if (data.returnEvents.some((event) => event.date >= weekStart && event.date <= weekEnd)) {
+    return true
+  }
   let firstDay = data.cycleStart
   for (const goal of data.goals) {
     if (goal.steps.length > 0 && goal.programStart && goal.programStart > firstDay) {
       firstDay = goal.programStart
     }
   }
-  for (const mark of data.marks) {
-    if (mark.mark === 'moved' || mark.mark === 'removed') {
-      if (mark.date >= weekStart && mark.date <= today) return true
-    }
-  }
   for (const date of weekDates(weekStart)) {
-    if (date >= firstDay && date < today && !dayHasAnyMark(data.marks, date)) return true
+    if (date < firstDay || date >= today) continue
+    const weekday = weekdayIndex(date) + 1
+    const planned = data.goals.some(
+      (goal) =>
+        (goal.programStart ?? '') <= date && goal.steps.some((step) => step.days.includes(weekday)),
+    )
+    const doneThatDay = data.marks.some(
+      (mark) => mark.date === date && (mark.mark === 'done' || mark.mark === 'shortened'),
+    )
+    if (planned && !doneThatDay) return true
   }
   return false
 }
