@@ -28,9 +28,6 @@ export default function SummaryDoors({
           Взять паузу
         </Button>
       </li>
-      <li className={styles.door}>
-        <Button variant="secondary">Завершить</Button>
-      </li>
     </ul>
   )
 }

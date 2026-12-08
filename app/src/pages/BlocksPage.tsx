@@ -354,18 +354,16 @@ export default function BlocksPage() {
         <Block title="Notice — вводная">
           <Notice>12 недель позади. Не спешим — посмотри, какой была дорога</Notice>
         </Block>
-        <Block title="BeforeAfterList — было → стало">
+        <Block title="BeforeAfterList — стало и зачем">
           <BeforeAfterList
             rows={[
               {
                 goal: 'Питание',
-                was: 'планы в заметках, бросала к среде',
                 became: 'готовлю обед на день почти каждый день',
                 vision: 'чтобы не есть на бегу',
               },
               {
                 goal: 'Зарядка',
-                was: 'не начинала',
                 became: '2 раза в неделю',
                 vision: 'чтобы легче вставать по утрам',
               },
@@ -397,7 +395,7 @@ export default function BlocksPage() {
           </div>
           <Notice>Показать можно только эту страницу. Личные ответы и разговоры останутся с тобой</Notice>
         </Block>
-        <Block title="SummaryDoors — три двери">
+        <Block title="SummaryDoors — две двери">
           <SummaryDoors />
         </Block>
         <Block title="Notice — завершение">

@@ -23,3 +23,16 @@
   font-size: var(--font-size-small);
   color: var(--color-text);
 }
+
+/* текст дороги цикла: первые 60 знаков, полный текст по тапу */
+.textDoor {
+  display: block;
+  margin: var(--spacing-xs) 0 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  text-align: left;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}

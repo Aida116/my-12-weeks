@@ -65,7 +65,12 @@ export default function QuestionFlow({
               value={value}
               onChange={(event) => setValue(event.target.value)}
             />
-            <button type="submit" className={styles.send} aria-label="Ответить">
+            <button
+              type="submit"
+              className={styles.send}
+              aria-label="Ответить"
+              disabled={!value.trim()}
+            >
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden="true"
@@ -111,6 +116,7 @@ export default function QuestionFlow({
       />
       <div className={styles.actions}>
         <Button
+          disabled={!value.trim()}
           onClick={() => {
             const trimmed = value.trim()
             if (!trimmed) return

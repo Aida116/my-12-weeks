@@ -35,7 +35,6 @@ export default function SummaryPage() {
     .filter((goal) => goalDoneDays(data, goal.id) > 0)
     .map((goal) => ({
       goal: goal.title,
-      was: goal.startPoint?.trim() || 'исходная точка не записана',
       became: `${goalDoneDays(data, goal.id)} ${plural(goalDoneDays(data, goal.id), [
         'день',
         'дня',
@@ -65,7 +64,11 @@ export default function SummaryPage() {
       <ScreenHeader title="Итог 12 недель" icon="star" />
       <div className={pageStyles.stack}>
         <CycleStrip week={cycleWeek} />
-        <Notice>12 недель позади. Не спешим — посмотри, какой была дорога</Notice>
+        <Notice>
+          {cycleWeek >= 12
+            ? '12 недель позади. Не спешим — посмотри, какой была дорога'
+            : `Неделя ${cycleWeek} из 12. Дорога только началась — страница соберётся к концу цикла`}
+        </Notice>
         {data.goals.length === 0 ? <Notice>{EMPTY_SUMMARY}</Notice> : null}
         {road.length > 0 ? <BeforeAfterList rows={road} /> : null}
         {achievements.length > 0 || unfinished.length > 0 ? (

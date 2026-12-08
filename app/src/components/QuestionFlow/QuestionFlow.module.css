@@ -72,6 +72,16 @@
   filter: brightness(0.96);
 }
 
+/* пустое поле — нейтральная стрелка, не залитая */
+.send:disabled {
+  background: var(--color-border);
+  cursor: default;
+}
+
+.send:disabled svg {
+  stroke: var(--color-text-secondary);
+}
+
 .send:active {
   transform: scale(0.97);
 }

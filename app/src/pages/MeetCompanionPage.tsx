@@ -26,18 +26,20 @@ import { findSimilarGoal } from '../utils/similar'
 
 // рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
 // цитировать можно только слова, набранные руками, — ярлык с плашки не цитируется
-const QUESTION_NOW = 'Что сейчас не так?'
+const QUESTION_NOW = 'Что сейчас мешает?'
 const QUESTION_WISH = 'А как хочется, чтобы было?'
 const QUESTION_POSSIBLE = 'Что тогда станет возможным?'
 const ANSWER_PLACEHOLDER = 'Своими словами, как есть'
 
 // заготовку шагов убрали (решение Аиды 08.12: шаги называет человек, каркас не подставляем)
-const OWN_STEP_PLACEHOLDER = 'Например: прогуляться 15 минут'
+const OWN_STEP_PLACEHOLDER = 'Например: гулять 15 минут'
 
 const PICK_LINE = 'Начнём с одной из тем — выбери'
 const PICK_OWN_DOOR = 'или напиши своими словами'
 const OPEN_QUESTION = 'Назови одним действием, что хочешь делать — соберу каркас'
-const OPEN_PLACEHOLDER = 'Например: гулять перед сном'
+const OPEN_PLACEHOLDER = 'Например: гулять 15 минут'
+// переспрос один раз: без «зачем» программа собирается, но строка остаётся пустой
+const POSSIBLE_AGAIN = 'Даже примерно — что тогда станет возможным?'
 const CIRCUMSTANCE_FALLBACK =
   'Такое по шагам не собирается, и программа подождёт. Важнее то, что рядом есть живые люди'
 const SAY_OTHER = 'Скажи по-другому — своими словами'
@@ -117,6 +119,12 @@ function readDemoMeet(): DemoMeet | null {
 function shortLine(text: string, limit: number): string {
   const trimmed = text.trim()
   return trimmed.length <= limit ? trimmed : trimmed.slice(0, limit - 1) + '…'
+}
+
+// эхо-реакция без модели: первая фраза ответа человека в цитате
+function echoOf(text: string): string {
+  const cut = text.trim().split(/[,.;:!?]/)[0].trim()
+  return cut ? shortLine(cut, 40) : ''
 }
 
 function countWord(total: number): string {
@@ -227,6 +235,8 @@ export default function MeetCompanionPage() {
     return 'ask1'
   })
   const [fallbackUsed, setFallbackUsed] = useState(false)
+  // «Что тогда станет возможным?» переспрашивается один раз, потом идём с пустым «зачем»
+  const [ask3Again, setAsk3Again] = useState(false)
   const [other, setOther] = useState('')
   const [pickOwn, setPickOwn] = useState(false)
   const [refineOwn, setRefineOwn] = useState(false)
@@ -276,7 +286,9 @@ export default function MeetCompanionPage() {
       return
     }
     if (kind === 'goalish') {
-      setDraft({ kind: 'goal', goal: shortLine(text, 80), steps: [] })
+      // цель — тема человека (слова с Целей или выбор из плашек), не последний ответ:
+      // ответ рамки в названии цели — порча данных («похудеть» → «Буду счастлива»)
+      setDraft({ kind: 'goal', goal: shortLine(topic?.title ?? text, 80), steps: [] })
       setProgramSteps([])
       setFallbackUsed(true)
       setScene('goal')
@@ -536,7 +548,7 @@ export default function MeetCompanionPage() {
                   value={other}
                   onChange={(event) => setOther(event.target.value)}
                 />
-                <Button type="submit" size="sm">
+                <Button type="submit" size="sm" disabled={!other.trim()}>
                   Ответить
                 </Button>
               </form>
@@ -575,7 +587,7 @@ export default function MeetCompanionPage() {
                   value={refineText}
                   onChange={(event) => setRefineText(event.target.value)}
                 />
-                <Button type="submit" size="sm">
+                <Button type="submit" size="sm" disabled={!refineText.trim()}>
                   Ответить
                 </Button>
               </form>
@@ -610,7 +622,9 @@ export default function MeetCompanionPage() {
           <>
             <Exchange question={firstQuestion} answer={answer1} />
             <QuestionFlow
-              question={QUESTION_WISH}
+              question={
+                answer1.trim() ? `Сейчас — „${echoOf(answer1)}“. ${QUESTION_WISH}` : QUESTION_WISH
+              }
               placeholder={ANSWER_PLACEHOLDER}
               optional
               onAnswer={(answer) => {
@@ -638,7 +652,13 @@ export default function MeetCompanionPage() {
             <Exchange question={firstQuestion} answer={answer1} />
             <Exchange question={QUESTION_WISH} answer={answer2} />
             <QuestionFlow
-              question={QUESTION_POSSIBLE}
+              question={
+                ask3Again
+                  ? POSSIBLE_AGAIN
+                  : answer2.trim()
+                    ? `Хочется — „${echoOf(answer2)}“. ${QUESTION_POSSIBLE}`
+                    : QUESTION_POSSIBLE
+              }
               placeholder={ANSWER_PLACEHOLDER}
               optional
               onAnswer={(answer) => {
@@ -646,6 +666,11 @@ export default function MeetCompanionPage() {
                 runRequest(answer1, answer2, answer)
               }}
               onSkip={() => {
+                // первый пропуск — переспрос; второй — идём дальше с пустым «зачем»
+                if (!ask3Again) {
+                  setAsk3Again(true)
+                  return
+                }
                 setAnswer3('')
                 runRequest(answer1, answer2, '')
               }}
@@ -664,7 +689,11 @@ export default function MeetCompanionPage() {
           <>
             {fallbackUsed ? (
               <>
-                <CompanionDialog>Вот цель из твоих слов: {draft.goal}. Назови первый шаг — и пойдём дальше</CompanionDialog>
+                <CompanionDialog>
+                  {topic?.kind === 'chip'
+                    ? `Вот цель: ${draft.goal}. Назови первый шаг — и пойдём дальше`
+                    : `Вот цель из твоих слов: ${draft.goal}. Назови первый шаг — и пойдём дальше`}
+                </CompanionDialog>
                 <p className={styles.quietHint}>Модель сейчас не подключена — назови шаг сам</p>
               </>
             ) : draft.guessed === true ? (
@@ -809,7 +838,7 @@ export default function MeetCompanionPage() {
                 value={other}
                 onChange={(event) => setOther(event.target.value)}
               />
-              <Button type="submit" size="sm">
+              <Button type="submit" size="sm" disabled={!other.trim()}>
                 Ответить
               </Button>
             </form>
@@ -835,10 +864,13 @@ export default function MeetCompanionPage() {
                 value={other}
                 onChange={(event) => setOther(event.target.value)}
               />
-              <Button type="submit" size="sm">
+              <Button type="submit" size="sm" disabled={!other.trim()}>
                 Ответить
               </Button>
             </form>
+            <button type="button" className={styles.door} onClick={() => navigate('/goals')}>
+              Пропустить
+            </button>
           </>
         ) : null}
       </div>
