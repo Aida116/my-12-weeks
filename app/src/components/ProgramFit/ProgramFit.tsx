@@ -93,8 +93,8 @@ export default function ProgramFit({
   const addStep = () => {
     const raw = cleanEntry(addDraft)
     if (!raw || raw.length > 160) return
-    // минуты, написанные в названии, переезжают в поле: один источник, текст без чисел
-    const minutes = minutesInTitle(raw) ?? 15
+    // минуты, написанные в названии, переезжают в поле; неназванное — «без времени», не дефолт-число
+    const minutes = minutesInTitle(raw) ?? 0
     // чистим только хвост: середина названия принадлежит человеку
     const title = cleanStepTitle(raw)
     // дни человек не называл — дефолт-пара со сдвигом
@@ -129,7 +129,7 @@ export default function ProgramFit({
                 <>
                   <p className={styles.daysLine}>
                     {daysLabel(step.days)}
-                    {step.minutes !== undefined ? ` · ${step.minutes} мин` : ''}
+                    {step.minutes ? ` · ${step.minutes} мин` : ''}
                   </p>
                   <div className={styles.fit}>
                     <Button
@@ -158,10 +158,21 @@ export default function ProgramFit({
                           />
                         </div>
                       ) : null}
-                      {/* минуты — отдельное число, не часть названия: чип всегда виден и правит поле */}
+                      {/* минуты — отдельное число, не часть названия. «Без времени» стоит по умолчанию:
+                          число, которого человек не называл, не записывается как его решение */}
                       <div className={styles.panelRow}>
                         <span className={styles.panelLabel}>Сколько минут?</span>
                         <div className={styles.panelChips}>
+                          <button
+                            type="button"
+                            className={[styles.chip, minutes === 0 ? styles.chipActive : '']
+                              .filter(Boolean)
+                              .join(' ')}
+                            aria-pressed={minutes === 0}
+                            onClick={() => updateStep(index, { minutes: 0 })}
+                          >
+                            Без времени
+                          </button>
                           {DURATIONS.map((value) => (
                             <button
                               key={value}

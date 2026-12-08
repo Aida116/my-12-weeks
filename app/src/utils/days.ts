@@ -26,10 +26,10 @@ export function minutesInTitle(title: string): number | null {
   return match ? Number(match[1]) : null
 }
 
-// минуты шага — отдельное число с дефолтом 15, не часть названия: один источник правды.
-// в старых записях без поля минуты ищем в названии
+// минуты шага — отдельное число, не часть названия: один источник правды.
+// в старых записях без поля минуты ищем в названии; неназванное — «без времени», минуты за человека не придумываем
 export function stepMinutes(step: { minutes?: number; title: string }): number {
-  return step.minutes ?? minutesInTitle(step.title) ?? 15
+  return step.minutes ?? minutesInTitle(step.title) ?? 0
 }
 
 // хвост «N минут» выезжает из названия в поле минут: чистим только хвост,

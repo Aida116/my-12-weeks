@@ -21,7 +21,7 @@ import {
 import { readChipTheme } from '../lib/chipTheme'
 import { DOUBT_CHIPS, TOPIC_REFINEMENTS } from '../lib/doubtChips'
 import { confirmProgram, useAppData, type StepRecord } from '../lib/store'
-import { cleanEntry, cleanStepTitle, programDefaultDays, stepMinutes } from '../utils/days'
+import { cleanEntry, cleanStepTitle, minutesInTitle, programDefaultDays, stepMinutes } from '../utils/days'
 import { findSimilarGoal } from '../utils/similar'
 
 // рамка одна для всех тем: вопросы не называют тему, тема звучит только в цитате
@@ -32,12 +32,12 @@ const QUESTION_POSSIBLE = 'Что тогда станет возможным?'
 const ANSWER_PLACEHOLDER = 'Своими словами, как есть'
 
 // заготовку шагов убрали (решение Аиды 08.12: шаги называет человек, каркас не подставляем)
-const OWN_STEP_PLACEHOLDER = 'Например: гулять 15 минут'
+const OWN_STEP_PLACEHOLDER = 'Например: интервальное питание'
 
 const PICK_LINE = 'Начнём с одной из тем — выбери'
 const PICK_OWN_DOOR = 'или напиши своими словами'
 const OPEN_QUESTION = 'Назови одним действием, что хочешь делать — соберу каркас'
-const OPEN_PLACEHOLDER = 'Например: гулять 15 минут'
+const OPEN_PLACEHOLDER = 'Например: интервальное питание'
 // переспрос один раз: без «зачем» программа собирается, но строка остаётся пустой
 const POSSIBLE_AGAIN = 'Даже примерно — что тогда станет возможным?'
 const CIRCUMSTANCE_FALLBACK =
@@ -391,8 +391,15 @@ export default function MeetCompanionPage() {
   const submitOpen = () => {
     const trimmed = other.trim()
     if (!trimmed || !topic) return
-    setDraft({ kind: 'goal', goal: shortLine(trimmed, 80), steps: [] })
-    setProgramSteps([])
+    // названное действие — первый шаг, цель остаётся темой человека:
+    // «гулять 15 минут» не переписывает «похудеть» (порча названия цели — как «Буду счастлива»)
+    const first = {
+      title: cleanStepTitle(cleanEntry(trimmed)),
+      days: programDefaultDays(programSlot, takenDays),
+      minutes: minutesInTitle(trimmed) ?? 0,
+    }
+    setDraft({ kind: 'goal', goal: shortLine(topic.title, 80), steps: [first] })
+    setProgramSteps([{ ...first, removed: false }])
     setFallbackUsed(true)
     setOther('')
     setScene('goal')

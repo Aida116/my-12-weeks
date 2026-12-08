@@ -39,7 +39,9 @@ const WEEKDAY_TO = [
   'в воскресенье',
 ]
 
+// шаги без времени не подставляют ноль: строка честна и без «· 0 минут»
 function dayLoadLabel(count: number, minutes: number): string {
+  if (minutes <= 0) return `${count} ${plural(count, ['шаг', 'шага', 'шагов'])}`
   return `${count} ${plural(count, ['шаг', 'шага', 'шагов'])} · ${minutes} ${plural(minutes, ['минута', 'минуты', 'минут'])}`
 }
 
