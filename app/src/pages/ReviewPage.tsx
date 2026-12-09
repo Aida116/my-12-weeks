@@ -14,7 +14,7 @@ import { fullModeReplies, shortModeReplies } from '../assistant-replies'
 import type { ReplySetKey } from '../assistant-replies'
 import { saveReview, saveProgramEdit, useAppData, type ReviewEntryRecord } from '../lib/store'
 import { currentWeekStart, weekHadSkip, weekHasMarks, weekResultsRows } from '../lib/derive'
-import { todayISO, weekRangeLabel, weekdayIndex } from '../lib/dates'
+import { addDays, todayISO, weekRangeLabel, weekdayIndex, weekStartISO } from '../lib/dates'
 import { daysLabel, programDefaultDays } from '../utils/days'
 
 type QuestionSpec = {
@@ -57,7 +57,9 @@ const ALREADY_DONE = 'На этой неделе встреча уже прош�
 export default function ReviewPage() {
   const navigate = useNavigate()
   const data = useAppData()
-  const weekStart = currentWeekStart()
+  // в понедельник встреча догоняет прошедшую неделю: запись и итоги — той, что закончилась
+  const weekdayNow = weekdayIndex(todayISO())
+  const weekStart = weekdayNow === 0 ? addDays(weekStartISO(todayISO()), -7) : currentWeekStart()
   const stored = data.reviews.find((review) => review.weekStart === weekStart) ?? null
   const [mode, setMode] = useState<'full' | 'quick' | 'skip' | null>(stored?.mode ?? null)
   const [entries, setEntries] = useState<ReviewEntryRecord[]>(stored?.entries ?? [])
@@ -70,7 +72,6 @@ export default function ReviewPage() {
   const results = weekResultsRows(data, weekStart)
   const hadSkip = weekHadSkip(data, weekStart)
   // «закончилась» — только в воскресенье: в остальные дни заголовок не врёт про время
-  const weekdayNow = weekdayIndex(todayISO())
   const weekOver = weekdayNow === 6
   // окно встречи: воскресенье и до вечера понедельника — запас на пропущенное воскресенье
   const windowOpen = weekOver || (weekdayNow === 0 && new Date().getHours() < 21)
@@ -249,11 +250,8 @@ export default function ReviewPage() {
           />
         ) : (
           <>
-        <CompanionDialog variant="lead">
-          {weekOver
-            ? 'Неделя закончилась. Посмотрим на неё без оценок'
-            : `Неделя идёт, ${weekRangeLabel(weekStart)}. Посмотрим на неё без оценок`}
-        </CompanionDialog>
+        {/* в окне встречи (воскресенье и понедельник) рассматриваемая неделя уже закончилась */}
+        <CompanionDialog variant="lead">Неделя закончилась. Посмотрим на неё без оценок</CompanionDialog>
         {hasMarks ? (
           <>
             {results.length > 0 ? (

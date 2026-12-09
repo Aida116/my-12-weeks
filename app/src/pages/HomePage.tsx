@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import pageStyles from './Page.module.css'
 import StartCard from '../components/StartCard/StartCard'
 import Modal from '../components/Modal/Modal'
-import { resetAll, useAppData } from '../lib/store'
-import { cycleDay, daysSinceLastMark, goalsWithProgram, weekNumber } from '../lib/derive'
+import { setPaused, startNewCycle, useAppData } from '../lib/store'
+import { absenceDays, cycleDay, goalsWithProgram, weekNumber } from '../lib/derive'
 
 const HEADLINE = 'До трёх целей. 12 недель. Маленькие шаги'
 const SUBLINE = 'Не «измени жизнь» — приблизься к тому, кем хочешь быть. Этого достаточно'
 const GREETING_FRESH = 'Привет. Начнём с целей'
 const GREETING_MEET = 'Привет. Продолжим знакомство'
+const GREETING_PAUSED = 'Привет. Цикл на паузе — всё на месте'
 
 export default function HomePage() {
   const navigate = useNavigate()
@@ -18,16 +19,20 @@ export default function HomePage() {
   const hasGoals = data.goals.length > 0
   const hasProgram = goalsWithProgram(data.goals).length > 0
   const mode = !hasGoals ? 'fresh' : !hasProgram ? 'started' : 'paused'
-  const gap = daysSinceLastMark(data)
+  const gap = absenceDays(data)
 
   const greeting =
     mode === 'fresh'
       ? GREETING_FRESH
       : mode === 'started'
         ? GREETING_MEET
-        : `Привет. Неделя ${weekNumber(data)} из 12`
+        : data.paused
+          ? GREETING_PAUSED
+          : `Привет. Неделя ${weekNumber(data)} из 12`
 
   const continueCycle = () => {
+    // продолжение из паузы снимает паузу — дальше обычная логика возвращения
+    if (data.paused) setPaused(false)
     if (gap !== null && gap >= 2) navigate('/return')
     else navigate('/today')
   }
@@ -54,11 +59,11 @@ export default function HomePage() {
       {resetOpen ? (
         <Modal
           title="Начать заново?"
-          text="Цели, отметки и встречи этого цикла сотрутся с телефона. Вернуть их будет нельзя"
-          confirmLabel="Да, стереть"
+          text="Цикл уйдёт в архив — цели и отметки обнулятся, начнёшь с чистого листа"
+          confirmLabel="Да, начать заново"
           cancelLabel="Оставить"
           onConfirm={() => {
-            resetAll()
+            startNewCycle()
             setResetOpen(false)
           }}
           onCancel={() => setResetOpen(false)}

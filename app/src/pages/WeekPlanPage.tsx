@@ -5,11 +5,10 @@ import WeekPlanList, { type PlanDay } from '../components/WeekPlanList/WeekPlanL
 import EmptyState from '../components/EmptyState/EmptyState'
 import { addMark, removeMark, useAppData, type StepMark } from '../lib/store'
 import { effectiveMark, goalsWithProgram, movedOvernightKeys, weekNumber } from '../lib/derive'
-import { addDays, dayLabel, todayISO, weekStartISO, weekdayIndex } from '../lib/dates'
+import { addDays, dayLabel, weekStartISO, weekdayIndex } from '../lib/dates'
+import { useToday } from '../lib/useToday'
 import { stepMinutes } from '../utils/days'
 import { plural } from '../utils/plural'
-
-const TODAY = todayISO()
 
 const EMPTY_PLAN = 'План недели собирается после знакомства — вернёмся к целям'
 
@@ -18,15 +17,17 @@ function dayLoadLabel(count: number, minutes: number): string {
 }
 
 // отметить можно только сегодня: прошедший без отметки — «пропущено», не «выполнено» задним числом
-function statusOf(mark: StepMark | undefined, date: string, cycleFrom: string) {
+function statusOf(mark: StepMark | undefined, date: string, cycleFrom: string, today: string) {
   if (mark !== undefined) return mark === 'done' ? ('done' as const) : mark
-  if (date < TODAY && date >= cycleFrom) return 'missed' as const
+  if (date < today && date >= cycleFrom) return 'missed' as const
   return 'todo' as const
 }
 
 export default function WeekPlanPage() {
   const navigate = useNavigate()
   const data = useAppData()
+  // «сегодня» пересчитывается само: вкладка, оставшаяся открытой с вечера, утром видит новый день
+  const today = useToday()
   const programs = goalsWithProgram(data.goals)
 
   if (programs.length === 0) {
@@ -44,8 +45,8 @@ export default function WeekPlanPage() {
     )
   }
 
-  const weekStart = weekStartISO(TODAY)
-  const cycleFrom = data.cycleStart ?? TODAY
+  const weekStart = weekStartISO(today)
+  const cycleFrom = data.cycleStart ?? today
   const days: PlanDay[] = Array.from({ length: 7 }, (_, dayIndex) => {
     const date = addDays(weekStart, dayIndex)
     const weekday = dayIndex + 1
@@ -61,13 +62,13 @@ export default function WeekPlanPage() {
           {
             title: step.title,
             sphere: goal.sphere,
-            status: statusOf(mark, date, cycleFrom),
+            status: statusOf(mark, date, cycleFrom, today),
             meta: minutes > 0 ? `${minutes} мин` : undefined,
-            markable: date <= TODAY,
-            onMark: date === TODAY ? () => addMark(date, goal.id, stepIndex, 'done') : undefined,
+            markable: date <= today,
+            onMark: date === today ? () => addMark(date, goal.id, stepIndex, 'done') : undefined,
             // прошлый день заморожен: галочка видна, снять задним числом нельзя
             onUnmark:
-              (mark === 'done' || mark === 'shortened') && date === TODAY
+              (mark === 'done' || mark === 'shortened') && date === today
                 ? () => removeMark(date, goal.id, stepIndex)
                 : undefined,
           },
@@ -93,9 +94,9 @@ export default function WeekPlanPage() {
     }, 0)
     return {
       label: dayLabel(date),
-      isToday: date === TODAY,
-      // пустой день: до старта программ — так и пишем, после — отдых по расписанию
-      prestart: beforePrograms,
+      isToday: date === today,
+      // пустой день: до старта цикла или программ — так и пишем, после — отдых по расписанию
+      prestart: date < cycleFrom || beforePrograms,
       rest: steps.length === 0 && date >= cycleFrom && !beforePrograms,
       loadLabel: steps.length > 0 ? dayLoadLabel(steps.length, dayMinutes) : undefined,
       many: steps.length > 5,
@@ -113,7 +114,7 @@ export default function WeekPlanPage() {
           onBackToToday={() => navigate('/today')}
           onSummary={() => navigate('/summary')}
           // в воскресенье переносить некуда; на днях без шагов подсказка ни к чему
-          showFootnote={weekdayIndex(TODAY) !== 6 && days.some((day) => day.steps.length > 0)}
+          showFootnote={weekdayIndex(today) !== 6 && days.some((day) => day.steps.length > 0)}
         />
       </div>
     </main>

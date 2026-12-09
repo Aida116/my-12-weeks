@@ -16,12 +16,13 @@ import {
   removeGoal,
   removeMark,
   resetAll,
-  updateGoal,
+  saveAdminEdit,
   useAppData,
   type GoalRecord,
 } from '../lib/store'
 import { goalDoneDays } from '../lib/derive'
 import { dayLabel } from '../lib/dates'
+import { programDefaultDays } from '../utils/days'
 
 const SPHERES = [
   'Здоровье и энергия',
@@ -68,21 +69,22 @@ export default function AdminPage() {
     setSphereDraft(goal.sphere)
   }
 
+  // шаги узнаются по названию, отметки уезжают за своими шагами — как на «Программе цели»
   const saveEdit = () => {
     if (!editing || !titleDraft.trim()) return
-    updateGoal(editing.id, {
-      title: titleDraft.trim(),
-      sphere: sphereDraft,
-      steps: stepsDraft
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((title, index) => ({
-          title,
-          days: editing.steps[index]?.days ?? [1, 2, 3, 4, 5, 6, 7],
-          minutes: editing.steps[index]?.minutes ?? 0,
-        })),
-    })
+    const lines = stepsDraft
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+    const programSlot = data.goals.filter((goal) => goal.steps.length > 0).length
+    const takenDays = data.goals.flatMap((goal) => goal.steps.map((step) => step.days))
+    saveAdminEdit(
+      editing.id,
+      titleDraft,
+      sphereDraft,
+      lines,
+      programDefaultDays(programSlot, takenDays),
+    )
     setEditing(null)
   }
 

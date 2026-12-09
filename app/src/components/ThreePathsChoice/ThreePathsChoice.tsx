@@ -4,7 +4,7 @@ import styles from './ThreePathsChoice.module.css'
 type Path = { title: string; caption: string }
 
 const DEFAULT_PATHS: [Path, Path, Path] = [
-  { title: 'Продолжить цикл', caption: 'План сильно подрезан, но путь тот же' },
+  { title: 'Продолжить цикл', caption: 'Пропущенное не переносится, путь тот же' },
   { title: 'Начать заново', caption: 'Новый цикл, опыт прежнего при тебе' },
   { title: 'Взять паузу', caption: 'Приложение подождёт. Отдых — тоже часть пути' },
 ]

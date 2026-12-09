@@ -29,6 +29,7 @@ export default function SummaryPage() {
   const [saved, setSaved] = useState(false)
   const [built, setBuilt] = useState(false)
   const [shareShown, setShareShown] = useState(false)
+  const [finished, setFinished] = useState(false)
   const [cycleConfirm, setCycleConfirm] = useState(false)
 
   const road = data.goals
@@ -96,11 +97,14 @@ export default function SummaryPage() {
         <div className={pageStyles.actionsRow}>
           <Button onClick={() => setBuilt(true)}>Собрать страницу</Button>
           <Button variant="secondary" disabled={!built} onClick={() => setShareShown(true)}>
-            Поделиться страницей
+            Показать близким
           </Button>
         </div>
         {shareShown ? (
-          <Notice>Показать можно только эту страницу. Личные ответы и разговоры останутся с тобой</Notice>
+          <Notice>
+            Просто подай телефон — покажешь эту страницу. Личные ответы и разговоры останутся с
+            тобой
+          </Notice>
         ) : null}
         <SummaryDoors
           showNewCycle={cycleWeek >= 12}
@@ -109,7 +113,13 @@ export default function SummaryPage() {
             setPaused(true)
             navigate('/')
           }}
+          onFinish={() => setFinished(true)}
         />
+        {finished ? (
+          <Notice>
+            Хорошо. Итоги этого цикла останутся здесь — возвращайся, когда захочешь
+          </Notice>
+        ) : null}
         {cycleConfirm ? (
           <Modal
             title="Двенадцать недель закончены"

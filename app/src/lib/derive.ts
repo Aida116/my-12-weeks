@@ -79,6 +79,20 @@ export function daysSinceLastMark(data: AppData): number | null {
   return daysBetween(last, todayISO())
 }
 
+// перерыв без единой отметки: считаем от последнего старта — цель подтвердили,
+// но ни разу не отметились; «вернулась через три недели» — тот же перерыв
+export function absenceDays(data: AppData): number | null {
+  const markGap = daysSinceLastMark(data)
+  if (markGap !== null) return markGap
+  const starts = data.goals
+    .map((goal) => goal.programStart)
+    .filter((start): start is string => typeof start === 'string')
+  if (data.cycleStart !== null) starts.push(data.cycleStart)
+  if (starts.length === 0) return null
+  const latest = starts.sort()[starts.length - 1]
+  return daysBetween(latest, todayISO())
+}
+
 export function weekNumber(data: AppData): number {
   // недели цикла считаются от старта первой программы: время до программ не сжигает недели
   const starts = data.goals

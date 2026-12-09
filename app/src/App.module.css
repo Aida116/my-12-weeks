@@ -4,3 +4,12 @@
   background: var(--color-bg) url('/pattern.svg') repeat top left / 240px 240px;
 }
 
+/* предупреждение о сбое сохранения: та же колонка, что у страниц */
+.storageNotice {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--spacing-md) var(--spacing-lg) 0;
+  position: relative;
+  z-index: 1;
+}
+

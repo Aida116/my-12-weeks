@@ -17,11 +17,10 @@ import {
   weekMinutesTotal,
   weekProgressRows,
 } from '../lib/derive'
-import { addDays, todayISO, weekdayIndex, weekStartISO } from '../lib/dates'
+import { addDays, weekdayIndex, weekStartISO } from '../lib/dates'
+import { useToday } from '../lib/useToday'
 import { stepMinutes } from '../utils/days'
 import { plural } from '../utils/plural'
-
-const TODAY = todayISO()
 
 const EMPTY_NO_GOALS = 'Здесь появится твой день — сначала выберем цели'
 const EMPTY_NO_PROGRAM = 'Программы ещё не собирались — вернёмся к знакомству'
@@ -55,8 +54,14 @@ function pendingGoalsLabel(total: number): string {
 
 type DayStep = { goal: GoalRecord; step: StepRecord; stepIndex: number }
 
-function stepState(data: AppData, goalId: string, stepIndex: number, movedInKeys: Set<string>) {
-  const markRecord = effectiveMarkRecord(data.marks, TODAY, goalId, stepIndex)
+function stepState(
+  data: AppData,
+  date: string,
+  goalId: string,
+  stepIndex: number,
+  movedInKeys: Set<string>,
+) {
+  const markRecord = effectiveMarkRecord(data.marks, date, goalId, stepIndex)
   const mark = markRecord?.mark
   const done = mark === 'done' || mark === 'shortened'
   return {
@@ -75,10 +80,10 @@ function stepState(data: AppData, goalId: string, stepIndex: number, movedInKeys
 }
 
 // пустой день честно говорит, когда ближайший шаг, — без подстановки инструкций
-function nearestStepDayLabel(programs: GoalRecord[]): string | null {
+function nearestStepDayLabel(date: string, programs: GoalRecord[]): string | null {
   for (let offset = 1; offset <= 7; offset += 1) {
-    const date = addDays(TODAY, offset)
-    const weekday = weekdayIndex(date) + 1
+    const next = addDays(date, offset)
+    const weekday = weekdayIndex(next) + 1
     const has = programs.some((goal) => goal.steps.some((step) => step.days.includes(weekday)))
     if (has) return offset === 1 ? 'ближайший завтра' : `ближайший ${WEEKDAY_TO[weekday - 1]}`
   }
@@ -88,14 +93,16 @@ function nearestStepDayLabel(programs: GoalRecord[]): string | null {
 export default function TodayPage() {
   const navigate = useNavigate()
   const data = useAppData()
+  // «сегодня» пересчитывается само: вкладка, оставшаяся открытой с вечера, утром видит новый день
+  const today = useToday()
   const programs = goalsWithProgram(data.goals)
   const pendingGoals = data.goals.filter((goal) => goal.steps.length === 0)
-  const weekStart = weekStartISO(TODAY)
-  const dayStarted = dayHasAnyMark(data.marks, TODAY)
-  const doneCount = doneCountForDate(data.marks, TODAY)
+  const weekStart = weekStartISO(today)
+  const dayStarted = dayHasAnyMark(data.marks, today)
+  const doneCount = doneCountForDate(data.marks, today)
   const progressRows = weekProgressRows(data, weekStart)
-  const weekday = weekdayIndex(TODAY) + 1
-  const movedIn = movedOvernightKeys(data.marks, TODAY)
+  const weekday = weekdayIndex(today) + 1
+  const movedIn = movedOvernightKeys(data.marks, today)
   const daySteps: DayStep[] = programs.flatMap((goal) =>
     goal.steps.flatMap((step, stepIndex) => {
       if (step.days.includes(weekday)) return [{ goal, step, stepIndex }]
@@ -106,15 +113,17 @@ export default function TodayPage() {
   // перенесённые на завтра уезжают и из счёта дня: нагрузка — то, что осталось на сегодня
   const remainingSteps = daySteps.filter(
     ({ goal, stepIndex }) =>
-      effectiveMarkRecord(data.marks, TODAY, goal.id, stepIndex)?.mark !== 'moved',
+      effectiveMarkRecord(data.marks, today, goal.id, stepIndex)?.mark !== 'moved',
   )
   const remainingCount = remainingSteps.length
   const dayLoad = remainingSteps.reduce((sum, item) => sum + stepMinutes(item.step), 0)
   // шагов на сегодня нет и целей без шагов нет — «Добавить шаг» правит программу первой цели
   const addStepTarget =
     pendingGoals.length > 0 ? '/meet' : programs.length > 0 ? `/program/${programs[0].id}` : '/goals'
-  const nearest = nearestStepDayLabel(programs)
+  const nearest = nearestStepDayLabel(today, programs)
   const emptyDayLine = nearest ? `${EMPTY_DAY_LINE} — ${nearest}` : EMPTY_DAY_LINE
+  // встреча с собой собирается в воскресенье и в понедельник до 21:00 — вне окна кнопки нет
+  const reviewOpen = weekday === 7 || (weekday === 1 && new Date().getHours() < 21)
 
   if (programs.length === 0) {
     return (
@@ -144,7 +153,7 @@ export default function TodayPage() {
             {/* один список шагов, у каждого одинаковые действия — без «главного» */}
             <div className={pageStyles.stagger}>
               {daySteps.map(({ goal, step, stepIndex }) => {
-                const state = stepState(data, goal.id, stepIndex, movedIn)
+                const state = stepState(data, today, goal.id, stepIndex, movedIn)
                 return (
                   <ActionRow
                     key={`${goal.id}-${stepIndex}`}
@@ -155,11 +164,11 @@ export default function TodayPage() {
                     dropped={state.dropped}
                     movedIn={state.movedIn}
                     hasMinutes={stepMinutes(step) > 0}
-                    onMark={() => addMark(TODAY, goal.id, stepIndex, 'done')}
-                    onShorten={(minutes) => addMark(TODAY, goal.id, stepIndex, 'shortened', minutes)}
-                    onMove={() => addMark(TODAY, goal.id, stepIndex, 'moved')}
-                    onDrop={() => addMark(TODAY, goal.id, stepIndex, 'removed')}
-                    onUnmark={() => removeMark(TODAY, goal.id, stepIndex)}
+                    onMark={() => addMark(today, goal.id, stepIndex, 'done')}
+                    onShorten={(minutes) => addMark(today, goal.id, stepIndex, 'shortened', minutes)}
+                    onMove={() => addMark(today, goal.id, stepIndex, 'moved')}
+                    onDrop={() => addMark(today, goal.id, stepIndex, 'removed')}
+                    onUnmark={() => removeMark(today, goal.id, stepIndex)}
                   />
                 )
               })}
@@ -201,7 +210,9 @@ export default function TodayPage() {
           </div>
         ) : null}
         <div className={pageStyles.actionsRow}>
-          <Button onClick={() => navigate('/review')}>Встретиться с собой</Button>
+          {reviewOpen ? (
+            <Button onClick={() => navigate('/review')}>Встретиться с собой</Button>
+          ) : null}
           <Button variant="secondary" onClick={() => navigate('/week')}>
             Посмотреть неделю
           </Button>

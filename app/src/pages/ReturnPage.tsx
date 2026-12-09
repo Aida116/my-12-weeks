@@ -9,14 +9,14 @@ import ThreePathsChoice from '../components/ThreePathsChoice/ThreePathsChoice'
 import Notice from '../components/Notice/Notice'
 import Button from '../components/ui/Button'
 import { recordReturn, setPaused, startNewCycle, useAppData } from '../lib/store'
-import { daysSinceLastMark, goalsWithProgram } from '../lib/derive'
+import { absenceDays, goalsWithProgram } from '../lib/derive'
 
 const THANKS_LINE = 'Спасибо, что поделилась'
 
 export default function ReturnPage() {
   const navigate = useNavigate()
   const data = useAppData()
-  const gap = daysSinceLastMark(data)
+  const gap = absenceDays(data)
   const longAbsence = gap !== null && gap >= 8
   const depth = longAbsence ? 'long' : 'short'
   const programs = goalsWithProgram(data.goals)
@@ -74,10 +74,10 @@ export default function ReturnPage() {
             ) : reasonState === 'sent' ? (
               <Notice>{THANKS_LINE}</Notice>
             ) : null}
-            <Notice>План пересчитан под оставшиеся дни — по всем целям. Так дел не накопилось</Notice>
+            <Notice>Пропущенное не переносится — долг не копится, план дальше по расписанию</Notice>
             <div className={pageStyles.actionsRow}>
               <Button variant="secondary" onClick={() => navigate('/week')}>
-                Посмотреть пересчитанный план
+                Посмотреть план недели
               </Button>
             </div>
             {currentStep ? (

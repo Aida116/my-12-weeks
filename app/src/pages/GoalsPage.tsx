@@ -38,27 +38,50 @@ export default function GoalsPage() {
   } | null>(null)
   // похожая цель — мягкая проверка, не запрет: «Это она» ничего не добавляет
   const [similarPick, setSimilarPick] = useState<{ existing: string; draft: string; sphere: string } | null>(null)
+  // «Продолжить» нажали при открытом вопросе о похожей цели — после ответа идём дальше
+  const [pendingMeet, setPendingMeet] = useState(false)
   const canAdd = goals.length < MAX_GOALS
 
-  const tryAddGoal = (draft: string, sphere: string) => {
+  const tryAddGoal = (draft: string, sphere: string): boolean => {
     const similar = findSimilarGoal(draft, data.goals)
     if (similar) {
       setSimilarPick({ existing: similar.title, draft, sphere })
-      return
+      return false
     }
     addGoal(draft, sphere)
     setZeroHint(false)
+    setPendingMeet(false)
+    return true
   }
 
   // «Продолжить» забирает текст из поля, даже если Enter не нажат
   const handleContinue = () => {
     const draft = ownDraft.trim()
-    if (draft && goals.length < MAX_GOALS) tryAddGoal(draft, 'Своя цель')
+    if (draft && goals.length < MAX_GOALS) {
+      // похожая цель: сначала вопрос «это она или новое», переход подождёт ответа
+      if (!tryAddGoal(draft, 'Своя цель')) {
+        setPendingMeet(true)
+        return
+      }
+    }
     if (goals.length === 0 && !draft) {
       setZeroHint(true)
       return
     }
     navigate('/meet')
+  }
+
+  // ответ на вопрос о похожей цели: если его спросил «Продолжить» — идём дальше сами
+  const resolveSimilar = (add: boolean) => {
+    if (similarPick) {
+      if (add) addGoal(similarPick.draft, similarPick.sphere)
+      setSimilarPick(null)
+      setOwnDraft('')
+    }
+    if (pendingMeet) {
+      setPendingMeet(false)
+      navigate('/meet')
+    }
   }
 
   return (
@@ -80,24 +103,10 @@ export default function GoalsPage() {
           <Notice>
             Похоже, у тебя уже есть „{similarPick.existing}“. Это то же или новое?
             <div className={pageStyles.doorsRow}>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  setSimilarPick(null)
-                  setOwnDraft('')
-                }}
-              >
+              <Button size="sm" variant="secondary" onClick={() => resolveSimilar(false)}>
                 Это она
               </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  addGoal(similarPick.draft, similarPick.sphere)
-                  setSimilarPick(null)
-                  setOwnDraft('')
-                }}
-              >
+              <Button size="sm" onClick={() => resolveSimilar(true)}>
                 Новое
               </Button>
             </div>

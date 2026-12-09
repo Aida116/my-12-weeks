@@ -101,6 +101,10 @@ let cache: AppData | null = null
 
 const listeners = new Set<() => void>()
 
+// отказ хранилища не молчит: флаг кормит предупреждение поверх всех экранов
+let storageOk = true
+const storageListeners = new Set<() => void>()
+
 // шаги-каркас из старых сборок: процессные строки без тем при первом чтении
 // уходят из данных вместе со своими отметками — индексы шагов пересобираются
 const FRAMEWORK_STEP_PREFIXES = [
@@ -195,10 +199,13 @@ function write(next: AppData): void {
   cache = next
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    storageOk = true
   } catch {
     // хранилище недоступно — данные живут до перезагрузки страницы
+    storageOk = false
   }
   listeners.forEach((listener) => listener())
+  storageListeners.forEach((listener) => listener())
 }
 
 function update(transform: (data: AppData) => AppData): void {
@@ -208,6 +215,16 @@ function update(transform: (data: AppData) => AppData): void {
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
+}
+
+function subscribeStorage(listener: () => void): () => void {
+  storageListeners.add(listener)
+  return () => storageListeners.delete(listener)
+}
+
+// предупреждение висит, пока сохранение не удалось, и уходит после первой удачной записи
+export function useStorageWarning(): boolean {
+  return useSyncExternalStore(subscribeStorage, () => !storageOk)
 }
 
 export function useAppData(): AppData {
@@ -314,6 +331,67 @@ export function saveProgramEdit(
       marks,
       goals: data.goals.map((item) =>
         item.id === goalId ? { ...item, steps: kept, title: title || item.title } : item,
+      ),
+    }
+  })
+}
+
+// правка шагов из «Что помнит приложение»: строки текста не хранят номера шагов,
+// поэтому строка узнаёт свой шаг по названию; переименование при том же числе строк —
+// по месту. отметки уезжают за своими шагами, шаги без пары отметки теряют
+export function saveAdminEdit(
+  goalId: string,
+  rawTitle: string,
+  sphere: string,
+  lines: string[],
+  defaultDays: number[],
+): void {
+  update((data) => {
+    const goal = data.goals.find((item) => item.id === goalId)
+    if (!goal) return data
+    const old = goal.steps
+    const cleaned = lines
+      .map((line) => cleanStepTitle(cleanEntry(line)))
+      .filter((line) => line.length > 0)
+    const used = new Set<number>()
+    const matchOf: (number | null)[] = cleaned.map((title) => {
+      for (let index = 0; index < old.length; index += 1) {
+        if (!used.has(index) && old[index].title === title) {
+          used.add(index)
+          return index
+        }
+      }
+      return null
+    })
+    if (cleaned.length === old.length) {
+      matchOf.forEach((match, index) => {
+        if (match === null && !used.has(index)) {
+          used.add(index)
+          matchOf[index] = index
+        }
+      })
+    }
+    const steps = cleaned.map((title, index) => {
+      const match = matchOf[index]
+      return match === null
+        ? { title, days: defaultDays, minutes: 0 }
+        : { title, days: old[match].days, minutes: old[match].minutes ?? 0 }
+    })
+    const newIndexOf = new Map<number, number>()
+    matchOf.forEach((match, index) => {
+      if (match !== null) newIndexOf.set(match, index)
+    })
+    const marks = data.marks.flatMap((mark) => {
+      if (mark.goalId !== goalId) return [mark]
+      const mapped = newIndexOf.get(mark.stepIndex)
+      return mapped === undefined ? [] : [{ ...mark, stepIndex: mapped }]
+    })
+    const title = cleanEntry(rawTitle)
+    return {
+      ...data,
+      marks,
+      goals: data.goals.map((item) =>
+        item.id === goalId ? { ...item, title: title || item.title, sphere, steps } : item,
       ),
     }
   })
