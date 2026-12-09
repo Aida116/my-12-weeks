@@ -31,9 +31,55 @@ const QUESTION_NOW = 'Что сейчас мешает?'
 const QUESTION_WISH = 'Как это выглядит через 12 недель?'
 const QUESTION_POSSIBLE = 'Зачем тебе это?'
 // плейсхолдер показывает форму ответа, а не повторяет приветствие
-const NOW_PLACEHOLDER = 'Например: сил не остаётся к вечеру'
-const WISH_PLACEHOLDER = 'Например: 30 000 на счёте'
-const WHY_PLACEHOLDER = 'Например: спокойнее планировать месяц'
+type ExampleSet = { now: string; wish: string; why: string }
+
+// примеры-подсказки подстраиваются под тему: деньги не должны соседствовать со шкафом
+const EXAMPLE_SETS: { keys: string[]; examples: ExampleSet }[] = [
+  {
+    keys: ['деньг', 'накоп', 'долг', 'кредит', 'зарплат', 'доход', 'бюджет', 'копи', 'финанс', 'подушк'],
+    examples: {
+      now: 'Например: деньги утекают непонятно куда',
+      wish: 'Например: 30 000 на счёте',
+      why: 'Например: спокойнее планировать месяц',
+    },
+  },
+  {
+    keys: ['похуд', 'худе', 'сброс', 'веса', 'весу', 'спорт', 'здоров', 'заряд', 'высп', 'сон', 'энерг', 'трениров', 'лестниц'],
+    examples: {
+      now: 'Например: сил не остаётся к вечеру',
+      wish: 'Например: легко поднимаюсь по лестнице',
+      why: 'Например: сил хватает на день с детьми',
+    },
+  },
+  {
+    keys: ['убрат', 'шкаф', 'порядок', 'квартир', 'гардероб', 'вещ', 'чист', 'дом'],
+    examples: {
+      now: 'Например: вещи валяются без своего места',
+      wish: 'Например: каждая вещь лежит на своём месте',
+      why: 'Например: утром собираюсь без поиска и нервов',
+    },
+  },
+  {
+    keys: ['язык', 'англи', 'итальян', 'курс', 'экзамен', 'учить', 'учусь'],
+    examples: {
+      now: 'Например: уроки откладываются, и вечер кончается',
+      wish: 'Например: свободно говорю на бытовые темы',
+      why: 'Например: уверенно чувствую себя в поездке',
+    },
+  },
+]
+
+const DEFAULT_EXAMPLES: ExampleSet = {
+  now: 'Например: сил не остаётся к вечеру',
+  wish: 'Например: делаю это без напоминаний',
+  why: 'Например: чтобы вечера стали спокойнее',
+}
+
+function examplesFor(topicTitle: string): ExampleSet {
+  const lower = topicTitle.trim().toLowerCase()
+  const hit = EXAMPLE_SETS.find((entry) => entry.keys.some((key) => lower.includes(key)))
+  return hit ? hit.examples : DEFAULT_EXAMPLES
+}
 const PICK_OWN_PLACEHOLDER = 'Например: выучить итальянский'
 const REFINE_PLACEHOLDER = 'Например: вставать до семи'
 
@@ -47,6 +93,7 @@ const OPEN_PLACEHOLDER = 'Например: интервальное питан�
 // переспрос один раз: без «зачем» программа собирается, но строка остаётся пустой
 const POSSIBLE_AGAIN = 'Даже примерно — зачем тебе это?'
 const WISH_AGAIN = 'Даже примерно — как это выглядит через 12 недель?'
+const NOW_AGAIN = 'Даже примерно — что мешает?'
 const SAY_OTHER = 'Скажи по-другому — своими словами'
 const WAITING_LINE = 'Секунду, смотрю на твои слова'
 
@@ -77,6 +124,8 @@ const STUB_HINTS = [
   'как хочется',
   'чтобы было',
   'затрудняюсь',
+  'не сейчас',
+  'не время',
 ]
 const STUB_NON_ANSWERS = new Set(['да', 'нет', 'ок', 'хорошо', 'ладно', 'угу', 'ага', 'хм', 'хмм', 'неа', 'норм', 'пожалуй'])
 
@@ -246,6 +295,8 @@ export default function MeetCompanionPage() {
     return null
   }
   const [topic, setTopic] = useState<Topic | null>(initialTopic)
+  // примеры-подсказки идут за темой цели: деньги — деньги, шкаф — шкаф
+  const examples = examplesFor(topic?.title ?? '')
   const [answer1, setAnswer1] = useState(() => demo?.a1 ?? '')
   const [answer2, setAnswer2] = useState(() => demo?.a2 ?? '')
   const [answer3, setAnswer3] = useState(() => demo?.a3 ?? '')
@@ -271,6 +322,8 @@ export default function MeetCompanionPage() {
   const [ask3Again, setAsk3Again] = useState(false)
   // «Как это выглядит через 12 недель?» — тот же переспрос для заглушек
   const [ask2Again, setAsk2Again] = useState(false)
+  // «Что сейчас мешает?» — переспрос, чтобы «не сейчас» не проскакивало молча
+  const [ask1Again, setAsk1Again] = useState(false)
   const [other, setOther] = useState('')
   const [pickOwn, setPickOwn] = useState(false)
   const [refineOwn, setRefineOwn] = useState(false)
@@ -648,11 +701,16 @@ export default function MeetCompanionPage() {
         ) : null}
         {scene === 'ask1' ? (
           <QuestionFlow
-            question={QUESTION_NOW}
-            placeholder={NOW_PLACEHOLDER}
+            question={ask1Again ? NOW_AGAIN : QUESTION_NOW}
+            placeholder={examples.now}
             optional
             onAnswer={(answer) => {
-              setAnswer1(answer)
+              // заглушка переспрашивается один раз, второй раз идём как с пропуском
+              if (!ask1Again && isStubAnswer(answer, topic?.title ?? '')) {
+                setAsk1Again(true)
+                return
+              }
+              setAnswer1(ask1Again ? '' : answer)
               setScene('ask2')
             }}
             onSkip={() => {
@@ -672,7 +730,7 @@ export default function MeetCompanionPage() {
                     ? `Твой ответ: „${echoOf(answer1)}“. ${QUESTION_WISH}`
                     : QUESTION_WISH
               }
-              placeholder={WISH_PLACEHOLDER}
+              placeholder={examples.wish}
               optional
               onAnswer={(answer) => {
                 // заглушка переспрашивается один раз, второй раз идём как с пропуском
@@ -713,7 +771,7 @@ export default function MeetCompanionPage() {
                     ? `Твой ответ: „${echoOf(answer2)}“. ${QUESTION_POSSIBLE}`
                     : QUESTION_POSSIBLE
               }
-              placeholder={WHY_PLACEHOLDER}
+              placeholder={examples.why}
               optional
               onAnswer={(answer) => {
                 // заглушка переспрашивается один раз, второй раз — пустое «зачем»
