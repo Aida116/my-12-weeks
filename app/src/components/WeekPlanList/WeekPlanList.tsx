@@ -82,7 +82,8 @@ export default function WeekPlanList({
               {day.rest ? <li className={styles.restLine}>отдых по расписанию</li> : null}
               {day.steps.map((step) => (
                 <li key={step.title} className={styles.step}>
-                  {step.status === 'done' ? (
+                  {/* уменьшенный шаг засчитан — галочка как у выполненного */}
+                  {step.status === 'done' || step.status === 'shortened' ? (
                     <svg
                       className={styles.check}
                       viewBox="0 0 24 24"
@@ -103,7 +104,7 @@ export default function WeekPlanList({
                   <span
                     className={[
                       styles.stepTitle,
-                      step.status === 'done' ? styles.doneTitle : '',
+                      step.status === 'done' || step.status === 'shortened' ? styles.doneTitle : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -123,7 +124,7 @@ export default function WeekPlanList({
                       Отметить
                     </Button>
                   ) : null}
-                  {step.status === 'done' && step.markable !== false && step.onUnmark ? (
+                  {step.onUnmark && step.markable !== false ? (
                     <Button size="sm" variant="secondary" onClick={step.onUnmark}>
                       Снять
                     </Button>
@@ -135,7 +136,7 @@ export default function WeekPlanList({
         ))}
       </div>
       {showFootnote ? (
-        <p className={styles.footnote}>Не успел — шаг можно перенести на завтра</p>
+        <p className={styles.footnote}>Не успел — перенеси на экране «Сегодня»</p>
       ) : null}
       {onSummary ? (
         <button type="button" className={styles.summaryDoor} onClick={onSummary}>

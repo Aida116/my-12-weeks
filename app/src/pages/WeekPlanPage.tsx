@@ -65,8 +65,9 @@ export default function WeekPlanPage() {
             meta: minutes > 0 ? `${minutes} мин` : undefined,
             markable: date <= TODAY,
             onMark: date === TODAY ? () => addMark(date, goal.id, stepIndex, 'done') : undefined,
+            // прошлый день заморожен: галочка видна, снять задним числом нельзя
             onUnmark:
-              mark === 'done' && date <= TODAY
+              (mark === 'done' || mark === 'shortened') && date === TODAY
                 ? () => removeMark(date, goal.id, stepIndex)
                 : undefined,
           },
